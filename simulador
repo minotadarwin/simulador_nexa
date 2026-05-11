@@ -1,1 +1,3562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexa AI — Simulador de Precios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+:root {
+  --ink:        #0D1117;
+  --ink-2:      #3D4451;
+  --ink-3:      #6B7280;
+  --ink-4:      #9CA3AF;
+  --surface:    #FFFFFF;
+  --surface-2:  #F8F9FB;
+  --surface-3:  #F1F3F7;
+  --border:     #E4E7ED;
+  --border-2:   #CDD2DB;
+  --blue:       #1056C8;
+  --blue-dim:   #EEF3FC;
+  --blue-mid:   #3B72E8;
+  --green:      #0A7C4E;
+  --green-dim:  #EDFAF4;
+  --amber:      #92510A;
+  --amber-dim:  #FEF7EC;
+  --red:        #C0291E;
+  --red-dim:    #FEF0EF;
+  --purple:     #6B21A8;
+  --purple-dim: #F5F0FF;
+  --radius-sm:  6px;
+  --radius:     10px;
+  --radius-lg:  16px;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow:     0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+  --shadow-lg:  0 12px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.06);
+  --mono:       'DM Mono', monospace;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: #EDF0F5;
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* ── LAYOUT ── */
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 56px 1fr;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  grid-column: 1/-1;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 28px; height: 28px;
+  background: var(--blue-mid);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 16px; height: 16px; }
+.logo-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: .02em;
+}
+.logo-divider {
+  width: 1px; height: 18px;
+  background: rgba(255,255,255,.15);
+}
+.topbar-product {
+  font-size: 13px;
+  color: rgba(255,255,255,.5);
+  font-weight: 300;
+}
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.1);
+  color: rgba(255,255,255,.7);
+  letter-spacing: .03em;
+}
+.chip.blue  { background: rgba(59,114,232,.25); color: #93B4F7; }
+.chip.green { background: rgba(10,124,78,.25);  color: #6EE7B7; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.sidebar-section {
+  padding: 0 16px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  margin-top: 12px;
+}
+.sidebar-section:first-child { margin-top: 0; }
+
+/* Sidebar nav item (for non-step items) */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .12s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { background: var(--surface-2); }
+.nav-item.active {
+  background: var(--purple-dim);
+  border-left-color: var(--purple);
+}
+.nav-icon {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  background: var(--surface-3);
+  border: 1.5px solid var(--border-2);
+  flex-shrink: 0;
+}
+.nav-item.active .nav-icon {
+  background: var(--purple);
+  border-color: var(--purple);
+}
+.nav-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+.nav-item.active .nav-label { color: var(--purple); }
+.nav-desc {
+  font-size: 11px;
+  color: var(--ink-4);
+  margin-top: 1px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .12s;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.step-item:hover { background: var(--surface-2); }
+.step-item.active {
+  background: var(--blue-dim);
+  border-left-color: var(--blue);
+}
+.step-item.done { opacity: .7; }
+.step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  flex-shrink: 0;
+  background: var(--surface);
+  transition: all .12s;
+}
+.step-item.active .step-num {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.step-item.done .step-num {
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+  font-size: 13px;
+}
+.step-info {}
+.step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+.step-item.active .step-label { color: var(--blue); }
+.step-desc {
+  font-size: 11px;
+  color: var(--ink-4);
+  margin-top: 1px;
+  line-height: 1.3;
+}
+.step-connector {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 0 0 28px;
+}
+
+.sidebar-deal-card {
+  margin: 16px 12px 0;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: auto;
+}
+.deal-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-bottom: 6px;
+}
+.deal-card-client {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deal-card-meta {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+/* ── VERSION BADGE in deal card ── */
+.param-version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--purple-dim);
+  color: var(--purple);
+  border: 1px solid #D8C5F8;
+  margin-top: 6px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  padding: 32px 36px;
+  overflow-y: auto;
+  background: #EDF0F5;
+}
+
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  margin-bottom: 28px;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-top: 4px;
+  font-weight: 300;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── FORM ── */
+.field-grid { display: grid; gap: 16px; }
+.field-grid-2 { grid-template-columns: 1fr 1fr; }
+.field-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.field-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.field-hint {
+  font-size: 11px;
+  color: var(--ink-4);
+  margin-top: -2px;
+}
+
+select, input[type="number"], input[type="text"] {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  width: 100%;
+  transition: border-color .12s, box-shadow .12s;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+select:focus, input:focus {
+  border-color: var(--blue-mid);
+  box-shadow: 0 0 0 3px rgba(59,114,232,.12);
+}
+select:hover, input:hover { border-color: var(--border-2); }
+
+/* ── TOGGLE ROWS ── */
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-row label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.toggle-row .ratio-tag {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--ink-4);
+  background: var(--surface-3);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.toggle-row input[type="checkbox"] {
+  width: 16px; height: 16px;
+  cursor: pointer;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: all .12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: .01em;
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(16,86,200,.3);
+}
+.btn-primary:hover { background: #0A47AD; box-shadow: 0 4px 12px rgba(16,86,200,.3); }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--border-2); }
+.btn-success {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(10,124,78,.3);
+}
+.btn-success:hover { background: #086640; }
+.btn-purple {
+  background: var(--purple);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(107,33,168,.3);
+}
+.btn-purple:hover { background: #581C87; }
+.btn-danger {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1.5px solid #F5B8B4;
+}
+.btn-danger:hover { background: #FDD9D7; }
+.btn-sm {
+  font-size: 12px;
+  padding: 6px 14px;
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── RESULTS ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.kpi-card.primary .kpi-label { color: rgba(255,255,255,.65); }
+.kpi-card.primary .kpi-value { color: #fff; }
+.kpi-card.primary .kpi-sub { color: rgba(255,255,255,.5); }
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px; height: 60px;
+  border-radius: 0 var(--radius-lg) 0 60px;
+  background: rgba(0,0,0,.04);
+}
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.kpi-value {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.kpi-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 5px;
+}
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 20px;
+  margin-top: 6px;
+}
+.delta-ok { background: var(--green-dim); color: var(--green); }
+.delta-warn { background: var(--amber-dim); color: var(--amber); }
+.delta-bad { background: var(--red-dim); color: var(--red); }
+
+/* ── WATERFALL CHART ── */
+.waterfall { padding: 4px 0; }
+.wf-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+.wf-label {
+  font-size: 12px;
+  color: var(--ink-3);
+  width: 180px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.wf-bar-track {
+  flex: 1;
+  height: 20px;
+  background: var(--surface-3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.wf-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .5s cubic-bezier(.22,.68,0,1.2);
+}
+.wf-amount {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--ink-2);
+  width: 100px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.wf-pct {
+  font-size: 11px;
+  color: var(--ink-4);
+  width: 40px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.wf-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ── P&G TABLE ── */
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pg-table th {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid var(--border);
+}
+.pg-table th.num { text-align: right; }
+.pg-table td {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.pg-table td.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+.pg-table td.pct-col {
+  text-align: right;
+  font-size: 11px;
+  color: var(--ink-4);
+  font-family: var(--mono);
+}
+.pg-table tr.subtotal td {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-2);
+  border-bottom: 1.5px solid var(--border);
+}
+.pg-table tr.total td {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-dim);
+  border-top: 2px solid var(--blue);
+  border-bottom: none;
+}
+.pg-table tr.margin-row td {
+  color: var(--green);
+  font-weight: 600;
+  background: var(--green-dim);
+  border-bottom: none;
+}
+.pg-table tr.total td.num, .pg-table tr.margin-row td.num { color: inherit; }
+.indent { padding-left: 28px !important; }
+.dot-indicator {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* ── MARGIN STATUS BANNER ── */
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1.5px solid;
+  margin-bottom: 20px;
+}
+.status-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.status-title { font-size: 14px; font-weight: 600; }
+.status-sub { font-size: 12px; margin-top: 1px; opacity: .75; }
+.status-value { margin-left: auto; font-size: 22px; font-weight: 600; font-family: var(--mono); }
+.status-ok   { background: var(--green-dim); border-color: #A7DFC8; color: var(--green); }
+.status-warn { background: var(--amber-dim); border-color: #F5D9A0; color: var(--amber); }
+
+/* ── TEAM SUMMARY PILL ── */
+.team-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: 16px;
+}
+.ts-item { display: flex; flex-direction: column; gap: 1px; }
+.ts-val { font-size: 16px; font-weight: 600; color: var(--ink); }
+.ts-lbl { font-size: 10px; color: var(--ink-4); text-transform: uppercase; letter-spacing: .05em; }
+.ts-divider { width: 1px; height: 32px; background: var(--border); }
+
+/* ── FOOTER META ── */
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.meta-tag {
+  font-size: 11px;
+  padding: 3px 9px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+}
+
+/* ── NUMBER INPUT WRAPPER ── */
+.input-with-unit { position: relative; }
+.input-unit {
+  position: absolute;
+  right: 12px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--ink-4);
+  pointer-events: none;
+  font-family: var(--mono);
+}
+.input-with-unit input { padding-right: 40px; }
+
+/* ══════════════════════════════════════
+   PARAMETRIZACIÓN PANEL STYLES
+   ══════════════════════════════════════ */
+
+/* Drop zone */
+.upload-zone {
+  border: 2px dashed var(--border-2);
+  border-radius: var(--radius-lg);
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .18s;
+  background: var(--surface-2);
+  position: relative;
+}
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: var(--purple);
+  background: var(--purple-dim);
+}
+.upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+}
+.upload-zone input[type="file"]:focus { box-shadow: none; }
+.upload-icon {
+  font-size: 40px;
+  margin-bottom: 14px;
+  line-height: 1;
+}
+.upload-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.upload-sub {
+  font-size: 12px;
+  color: var(--ink-4);
+  margin-bottom: 16px;
+}
+.upload-ext {
+  display: inline-flex;
+  gap: 6px;
+}
+.ext-tag {
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+}
+
+/* Version history table */
+.version-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.version-table th {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1.5px solid var(--border);
+}
+.version-table td {
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.version-table tr:last-child td { border-bottom: none; }
+.version-table tr:hover td { background: var(--surface-2); }
+.version-table tr.active-version td { background: var(--purple-dim); }
+.version-ts {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.version-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: .04em;
+}
+.vbadge-active {
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid #A7DFC8;
+}
+.vbadge-prev {
+  background: var(--surface-3);
+  color: var(--ink-4);
+  border: 1px solid var(--border);
+}
+.version-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* Parameter preview grid inside modal */
+.param-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.param-preview-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.param-key {
+  font-size: 11px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.param-val {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Upload success alert */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1.5px solid;
+  margin-bottom: 16px;
+  animation: fadeIn .2s ease;
+}
+.alert-icon { font-size: 18px; flex-shrink: 0; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 13px; font-weight: 600; }
+.alert-msg { font-size: 12px; margin-top: 2px; opacity: .8; }
+.alert-success { background: var(--green-dim); border-color: #A7DFC8; color: var(--green); }
+.alert-error   { background: var(--red-dim);   border-color: #F5B8B4; color: var(--red); }
+.alert-info    { background: var(--blue-dim);   border-color: #B5CEFC; color: var(--blue); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink-4);
+}
+.empty-state .es-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-state .es-txt { font-size: 13px; }
+
+/* Template download link */
+.template-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.template-link:hover { text-decoration: underline; }
+
+/* Params summary chips row */
+.params-loaded-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--green-dim);
+  border: 1px solid #A7DFC8;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.params-loaded-bar .pl-icon { font-size: 16px; }
+.params-loaded-bar .pl-text { font-size: 12px; color: var(--green); font-weight: 500; }
+.params-loaded-bar .pl-ver  { font-size: 11px; font-family: var(--mono); color: var(--green); opacity: .75; margin-left: auto; }
+
+/* ── HR VERSION BADGES ── */
+.badge-prod {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 20px;
+  background: var(--green-dim); color: var(--green);
+  border: 1px solid #A7DFC8;
+}
+.badge-prod::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+.badge-hist {
+  display: inline-block; font-size: 10px; font-weight: 500;
+  padding: 3px 9px; border-radius: 20px;
+  background: var(--surface-3); color: var(--ink-4);
+  border: 1px solid var(--border);
+}
+tr.hr-row-selected td { background: var(--blue-dim) !important; }
+tr.hr-row-prod td { background: var(--green-dim) !important; }
+.hr-ver-ts { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+/* ── HR UPLOAD SECTION ── */
+.section-sep {
+  border: none; border-top: 1.5px solid var(--border);
+  margin: 32px 0 28px;
+}
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-4); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* Preview accordion */
+.hr-accordion { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.hr-acc-item {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+.hr-acc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; background: var(--surface-2);
+  cursor: pointer; user-select: none;
+  transition: background .12s;
+}
+.hr-acc-header:hover { background: var(--surface-3); }
+.hr-acc-title {
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  display: flex; align-items: center; gap: 8px;
+}
+.hr-acc-badge {
+  font-size: 10px; font-family: var(--mono);
+  background: var(--blue-dim); color: var(--blue);
+  border: 1px solid #C7D9F8; border-radius: 4px;
+  padding: 1px 7px;
+}
+.hr-acc-chevron {
+  font-size: 10px; color: var(--ink-4);
+  transition: transform .18s;
+}
+.hr-acc-item.open .hr-acc-chevron { transform: rotate(180deg); }
+.hr-acc-body {
+  display: none; overflow-x: auto;
+  border-top: 1px solid var(--border);
+}
+.hr-acc-item.open .hr-acc-body { display: block; }
+.hr-prev-table {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+}
+.hr-prev-table th {
+  font-size: 10px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-4);
+  background: var(--surface-3); padding: 7px 14px;
+  text-align: left; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.hr-prev-table td {
+  padding: 8px 14px; color: var(--ink-2);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.hr-prev-table tr:last-child td { border-bottom: none; }
+.hr-prev-table tr:hover td { background: var(--surface-2); }
+.hr-prev-table td.num { text-align: right; font-family: var(--mono); color: var(--ink); }
+.hr-prev-table td.pct { text-align: right; font-family: var(--mono); color: var(--blue); }
+.hr-prev-table .type-badge {
+  display: inline-block; font-size: 10px; font-family: var(--mono);
+  padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+}
+.hr-prev-table .type-empleado   { background:#EEF3FC; color:var(--blue); }
+.hr-prev-table .type-soporte    { background:#F5F0FF; color:var(--purple); }
+.hr-prev-table .type-hitl       { background:var(--amber-dim); color:var(--amber); }
+.hr-prev-table .type-impl       { background:var(--green-dim); color:var(--green); }
+.hr-ratios-filter {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.hr-svc-pill {
+  font-size: 10px; font-weight: 600; padding: 3px 10px;
+  border-radius: 20px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-3);
+  cursor: pointer; transition: all .1s; letter-spacing: .02em;
+}
+.hr-svc-pill.active {
+  background: var(--blue-dim); border-color: var(--blue); color: var(--blue);
+}
+.hr-loaded-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; background: var(--purple-dim);
+  border: 1px solid #D4BBFA; border-radius: var(--radius); margin-top: 16px;
+}
+.hr-loaded-bar .hl-icon { font-size: 16px; }
+.hr-loaded-bar .hl-text { font-size: 12px; color: var(--purple); font-weight: 500; }
+.hr-loaded-bar .hl-ver  { font-size: 11px; font-family: var(--mono); color: var(--purple); opacity:.75; margin-left: auto; }
+
+/* ══════════════════════════════════════
+   GN — GENERAL PANEL STYLES
+   ══════════════════════════════════════ */
+:root {
+  --gn:        #0E7490;
+  --gn-dim:    #ECFEFF;
+  --gn-border: #A5F3FC;
+  --op:        #7C3AED;
+  --op-dim:    #F5F3FF;
+  --op-border: #C4B5FD;
+}
+
+/* Version rows */
+tr.gn-row-selected td { background: var(--gn-dim) !important; }
+tr.gn-row-prod    td  { background: var(--green-dim) !important; }
+.gn-ver-ts { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+/* Accordion */
+.gn-accordion { display: flex; flex-direction: column; gap: 8px; }
+.gn-acc-item  { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.gn-acc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; background: var(--surface-2);
+  cursor: pointer; user-select: none; transition: background .12s;
+}
+.gn-acc-header:hover { background: var(--surface-3); }
+.gn-acc-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.gn-acc-badge {
+  font-size: 10px; font-family: var(--mono);
+  background: var(--gn-dim); color: var(--gn);
+  border: 1px solid var(--gn-border); border-radius: 4px; padding: 1px 7px;
+}
+.gn-acc-desc   { font-size: 11px; color: var(--ink-4); font-weight: 400; }
+.gn-acc-chevron { font-size: 10px; color: var(--ink-4); transition: transform .18s; }
+.gn-acc-item.open .gn-acc-chevron { transform: rotate(180deg); }
+.gn-acc-body { display: none; overflow-x: auto; border-top: 1px solid var(--border); }
+.gn-acc-item.open .gn-acc-body { display: block; }
+
+/* Preview table */
+.gn-prev-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gn-prev-table th {
+  font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-4); background: var(--surface-3); padding: 7px 14px;
+  text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.gn-prev-table td { padding: 8px 14px; color: var(--ink-2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.gn-prev-table tr:last-child td { border-bottom: none; }
+.gn-prev-table tr:hover td { background: var(--surface-2); }
+.gn-prev-table td.num   { text-align: right; font-family: var(--mono); color: var(--ink); }
+.gn-prev-table td.pct   { text-align: right; font-family: var(--mono); color: var(--gn); }
+.gn-prev-table td.empty { color: var(--ink-4); }
+
+/* Filter pills */
+.gn-filter-bar {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+}
+.gn-pill {
+  font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-3);
+  cursor: pointer; transition: all .1s; letter-spacing: .02em;
+}
+.gn-pill.active { background: var(--gn-dim); border-color: var(--gn); color: var(--gn); }
+
+/* ── OP — Operaciones ── */
+tr.op-row-selected td { background: var(--op-dim) !important; }
+tr.op-row-prod    td  { background: var(--green-dim) !important; }
+.op-ver-ts { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+.op-accordion { display: flex; flex-direction: column; gap: 8px; }
+.op-acc-item  { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.op-acc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; background: var(--surface-2);
+  cursor: pointer; user-select: none; transition: background .12s;
+}
+.op-acc-header:hover { background: var(--surface-3); }
+.op-acc-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.op-acc-badge {
+  font-size: 10px; font-family: var(--mono);
+  background: var(--op-dim); color: var(--op);
+  border: 1px solid var(--op-border); border-radius: 4px; padding: 1px 7px;
+}
+.op-acc-desc   { font-size: 11px; color: var(--ink-4); font-weight: 400; }
+.op-acc-chevron { font-size: 10px; color: var(--ink-4); transition: transform .18s; }
+.op-acc-item.open .op-acc-chevron { transform: rotate(180deg); }
+.op-acc-body { display: none; overflow-x: auto; border-top: 1px solid var(--border); }
+.op-acc-item.open .op-acc-body { display: block; }
+
+.op-prev-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.op-prev-table th {
+  font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-4); background: var(--surface-3); padding: 7px 14px;
+  text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.op-prev-table td { padding: 8px 14px; color: var(--ink-2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.op-prev-table tr:last-child td { border-bottom: none; }
+.op-prev-table tr:hover td { background: var(--surface-2); }
+.op-prev-table td.num   { text-align: right; font-family: var(--mono); color: var(--ink); }
+.op-prev-table td.pct   { text-align: right; font-family: var(--mono); color: var(--op); }
+.op-prev-table td.empty { color: var(--ink-4); }
+
+.op-filter-bar {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+}
+.op-pill {
+  font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-3);
+  cursor: pointer; transition: all .1s; letter-spacing: .02em;
+}
+.op-pill.active { background: var(--op-dim); border-color: var(--op); color: var(--op); }
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 13L8 3L13 13" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 9.5H11" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Nexa AI</span>
+    </div>
+    <div class="logo-divider"></div>
+    <span class="topbar-product">Simulador de Precios</span>
+    <div class="topbar-actions">
+      <span class="chip">v2.1</span>
+      <span class="chip blue">SAC &middot; FTE Puro</span>
+      <span class="chip green" id="topbar-param-chip" style="display:none">&#10003; Params cargados</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Sistema -->
+    <div class="sidebar-section">Sistema</div>
+    <div class="nav-item active" id="nav-param" onclick="showPanel('param')">
+      <div class="nav-icon">&#9881;</div>
+      <div>
+        <div class="nav-label">Parametrización</div>
+        <div class="nav-desc">Carga y versiones</div>
+      </div>
+    </div>
+    <!-- Flujo -->
+    <div class="sidebar-section" style="margin-top:16px">Flujo del deal</div>
+
+    <div class="step-item" data-step="1" onclick="goStep(1)">
+      <div class="step-num" id="sn-1">1</div>
+      <div class="step-info">
+        <div class="step-label">Cliente &amp; Deal</div>
+        <div class="step-desc">Identificaci&oacute;n y modelo</div>
+      </div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item" data-step="2" onclick="goStep(2)">
+      <div class="step-num" id="sn-2">2</div>
+      <div class="step-info">
+        <div class="step-label">Equipo</div>
+        <div class="step-desc">FTE y perfiles de apoyo</div>
+      </div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item" data-step="3" onclick="goStep(3)">
+      <div class="step-num" id="sn-3">3</div>
+      <div class="step-info">
+        <div class="step-label">Par&aacute;metros</div>
+        <div class="step-desc">Operativos y costos</div>
+      </div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item" data-step="4" onclick="goStep(4)" id="step4-item">
+      <div class="step-num" id="sn-4">4</div>
+      <div class="step-info">
+        <div class="step-label">Resultados</div>
+        <div class="step-desc">P&amp;G y tarifas</div>
+      </div>
+    </div>
+
+    <div class="sidebar-deal-card" id="deal-card">
+      <div class="deal-card-label">Deal activo</div>
+      <div class="deal-card-client" id="dc-client">Banco de Occidente</div>
+      <div class="deal-card-meta" id="dc-meta">SAC &middot; Inbound Voz &middot; Medell&iacute;n</div>
+      <div class="param-version-badge" id="dc-param-ver" style="display:none">
+        &#9881; <span id="dc-param-ver-text">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════════
+         PANEL PARAMETRIZACIÓN
+         ══════════════════════════════════════ -->
+    <div class="panel active" id="panel-param">
+      <div class="page-header">
+        <div class="page-title">Parametrización del Sistema</div>
+        <div class="page-sub">Cargue el archivo Excel maestro con los par&aacute;metros base del simulador. Cada carga genera una versi&oacute;n con marca de tiempo.</div>
+      </div>
+
+      <!-- Alert area -->
+      <div id="param-alert-area"></div>
+
+      <!-- Upload card -->
+      <div class="card">
+        <div class="card-title">Cargar nuevo archivo de par&aacute;metros</div>
+
+        <div class="upload-zone" id="upload-zone"
+             ondragover="handleDragOver(event)"
+             ondragleave="handleDragLeave(event)"
+             ondrop="handleDrop(event)">
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileInput(event)" id="file-input">
+          <div class="upload-icon">📊</div>
+          <div class="upload-title">Arrastre su archivo aqu&iacute; o haga clic para seleccionar</div>
+          <div class="upload-sub">El archivo debe seguir la plantilla Nexa de par&aacute;metros</div>
+          <div class="upload-ext">
+            <span class="ext-tag">.xlsx</span>
+            <span class="ext-tag">.xls</span>
+            <span class="ext-tag">.csv</span>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+          <span class="template-link" onclick="downloadTemplate()">
+            &#11015; Descargar plantilla Excel
+          </span>
+          <span style="font-size:11px; color:var(--ink-4)">
+            Tama&ntilde;o m&aacute;ximo: 10 MB
+          </span>
+        </div>
+      </div>
+
+      <!-- Version history card -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">
+          Historial de versiones
+          <span id="version-count-badge"
+                style="font-size:11px;font-family:var(--mono);background:var(--surface-3);border:1px solid var(--border);color:var(--ink-3);padding:1px 8px;border-radius:20px;font-weight:500;letter-spacing:0;text-transform:none;">
+            0 versiones
+          </span>
+        </div>
+
+        <div id="version-history-container">
+          <div class="empty-state" id="version-empty">
+            <div class="es-icon">📂</div>
+            <div class="es-txt">No hay versiones cargadas a&uacute;n.<br>Suba un archivo Excel para comenzar.</div>
+          </div>
+          <table class="version-table" id="version-table" style="display:none">
+            <thead>
+              <tr>
+                <th>Versi&oacute;n</th>
+                <th>Archivo</th>
+                <th>Par&aacute;metros</th>
+                <th>Estado</th>
+                <th style="text-align:right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="version-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Template schema reference -->
+      <div class="card">
+        <div class="card-title">Esquema esperado del Excel</div>
+        <div style="font-size:12px; color:var(--ink-3); margin-bottom:14px;">
+          El archivo debe contener una hoja llamada <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono)">Parametros</code> con las siguientes columnas:
+        </div>
+        <table class="version-table">
+          <thead>
+            <tr><th>Campo (columna A)</th><th>Valor (columna B)</th><th>Descripci&oacute;n</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="version-ts">salario_base</td><td class="version-ts">1423500</td><td>Salario base agente (COP)</td></tr>
+            <tr><td class="version-ts">ausentismo_pct</td><td class="version-ts">8.2</td><td>Tasa de ausentismo (%)</td></tr>
+            <tr><td class="version-ts">rotacion_pct</td><td class="version-ts">7.7</td><td>Rotaci&oacute;n mensual (%)</td></tr>
+            <tr><td class="version-ts">prestacional_pct</td><td class="version-ts">42</td><td>Carga prestacional (%)</td></tr>
+            <tr><td class="version-ts">tmo_seg</td><td class="version-ts">360</td><td>Tiempo medio de operaci&oacute;n (seg)</td></tr>
+            <tr><td class="version-ts">horas_semanales</td><td class="version-ts">42</td><td>Horas semanales por agente</td></tr>
+            <tr><td class="version-ts">semanas_mes</td><td class="version-ts">4.33</td><td>Semanas por mes</td></tr>
+            <tr><td class="version-ts">formacion_horas_mes</td><td class="version-ts">8</td><td>Horas de formaci&oacute;n por mes</td></tr>
+            <tr><td class="version-ts">dias_capacitacion</td><td class="version-ts">7</td><td>D&iacute;as de capacitaci&oacute;n inicial</td></tr>
+            <tr><td class="version-ts">tarifa_dia_cap</td><td class="version-ts">20000</td><td>Tarifa diaria capacitaci&oacute;n (COP)</td></tr>
+            <tr><td class="version-ts">arriendo_puesto</td><td class="version-ts">280475</td><td>Arriendo por puesto/mes (COP)</td></tr>
+            <tr><td class="version-ts">energia_puesto</td><td class="version-ts">31179</td><td>Energ&iacute;a por puesto/mes (COP)</td></tr>
+            <tr><td class="version-ts">otros_fijos_puesto</td><td class="version-ts">55000</td><td>Otros costos fijos puesto/mes (COP)</td></tr>
+            <tr><td class="version-ts">aiu_pct</td><td class="version-ts">18</td><td>Porcentaje AIU (%)</td></tr>
+            <tr><td class="version-ts">margen_objetivo_pct</td><td class="version-ts">18</td><td>Margen objetivo (%)</td></tr>
+            <tr><td class="version-ts">ica_gmf_pct</td><td class="version-ts">1.32</td><td>ICA + GMF (%)</td></tr>
+            <tr><td class="version-ts">polizas_pct</td><td class="version-ts">0.8</td><td>P&oacute;lizas (%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+
+      <!-- ── HR — HUMAN RESOURCES ── -->
+      <hr class="section-sep">
+      <div class="section-label">&#128101;&nbsp; HR — Human Resources</div>
+
+      <!-- Card: Nueva carga -->
+      <div class="card">
+        <div class="card-title">Cargar módulo HR</div>
+        <div class="upload-zone" id="hr-upload-zone"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="hrHandleDrop(event)">
+          <input type="file" accept=".xlsx,.xls" onchange="hrHandleFile(this.files[0])">
+          <div class="upload-icon">&#128101;</div>
+          <div class="upload-title">Arrastra el Excel o haz clic para seleccionar</div>
+          <div class="upload-sub">Hojas HR-LV · HR-SalarioBasico · HR-Nomina · HR-Recargos · HR-SegSocial · HR-Prestaciones · HR-Ratios</div>
+          <div class="upload-ext"><span class="ext-tag">.xlsx</span><span class="ext-tag">.xls</span></div>
+        </div>
+      </div>
+
+      <!-- Card: Historial de versiones HR -->
+      <div class="card" id="hr-versions-card">
+        <div class="card-title" style="margin-bottom:16px">
+          Historial de versiones HR
+          <span id="hr-version-count-badge"
+                style="font-size:11px;font-family:var(--mono);background:var(--surface-3);border:1px solid var(--border);color:var(--ink-3);padding:1px 8px;border-radius:20px;font-weight:500;letter-spacing:0;text-transform:none;">
+            0 versiones
+          </span>
+        </div>
+        <div id="hr-version-empty" class="empty-state">
+          <div class="es-icon">&#128101;</div>
+          <div class="es-txt">No hay versiones HR cargadas aún.<br>Sube un archivo Excel para comenzar.</div>
+        </div>
+        <table class="version-table" id="hr-version-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Versión</th>
+              <th>Archivo</th>
+              <th>Hojas detectadas</th>
+              <th>Estado</th>
+              <th style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="hr-version-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Card: Detalle de versión seleccionada -->
+      <div class="card" id="hr-detail-card" style="display:none">
+        <div class="card-title" style="margin-bottom:4px;display:flex;align-items:center;justify-content:space-between">
+          <span>Detalle — <span id="hr-detail-label" style="font-family:var(--mono);font-size:13px;color:var(--ink-3)"></span></span>
+          <button class="btn btn-sm" onclick="hrCloseDetail()" style="font-size:11px;padding:4px 10px">&#10005; Cerrar</button>
+        </div>
+        <p id="hr-detail-meta" style="font-size:11px;color:var(--ink-4);margin-bottom:16px;font-family:var(--mono)"></p>
+
+        <!-- Acordeón dinámico — se construye en JS según las hojas del Excel -->
+        <div class="hr-accordion" id="hr-accordion"></div>
+      </div><!-- /hr-detail-card -->
+
+      <!-- ── GN — GENERAL ── -->
+      <hr class="section-sep">
+      <div class="section-label">&#128230;&nbsp; GN — General</div>
+
+      <!-- Card: Nueva carga GN -->
+      <div class="card">
+        <div class="card-title">Cargar módulo GN</div>
+        <div class="upload-zone" id="gn-upload-zone"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="gnHandleDrop(event)">
+          <input type="file" accept=".xlsx,.xls" onchange="gnHandleFile(this.files[0])">
+          <div class="upload-icon">&#128230;</div>
+          <div class="upload-title">Arrastra el Excel o haz clic para seleccionar</div>
+          <div class="upload-sub">Cualquier hoja con prefijo <strong>GN-</strong> se importa automáticamente como tabla maestra</div>
+          <div class="upload-ext"><span class="ext-tag">.xlsx</span><span class="ext-tag">.xls</span></div>
+        </div>
+        <p style="font-size:11px;color:var(--ink-4);margin-top:12px;line-height:1.6">
+          &#9432;&nbsp; Ejemplos válidos:
+          <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">GN-Clientes</code>
+          <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">GN-Servicios</code>
+          <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">GN-TasasCambio</code>
+        </p>
+      </div>
+
+      <!-- Card: Historial de versiones GN -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">
+          Historial de versiones GN
+          <span id="gn-version-count-badge"
+                style="font-size:11px;font-family:var(--mono);background:var(--surface-3);border:1px solid var(--border);color:var(--ink-3);padding:1px 8px;border-radius:20px;font-weight:500;letter-spacing:0;text-transform:none;">
+            0 versiones
+          </span>
+        </div>
+        <div id="gn-version-empty" class="empty-state">
+          <div class="es-icon">&#128230;</div>
+          <div class="es-txt">No hay versiones GN cargadas aún.<br>Sube un archivo Excel para comenzar.</div>
+        </div>
+        <table class="version-table" id="gn-version-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Versión</th>
+              <th>Archivo</th>
+              <th>Hojas detectadas</th>
+              <th>Estado</th>
+              <th style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="gn-version-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Card: Detalle de versión GN seleccionada -->
+      <div class="card" id="gn-detail-card" style="display:none">
+        <div class="card-title" style="margin-bottom:4px;display:flex;align-items:center;justify-content:space-between">
+          <span>Detalle GN — <span id="gn-detail-label" style="font-family:var(--mono);font-size:13px;color:var(--ink-3)"></span></span>
+          <button class="btn btn-sm" onclick="gnCloseDetail()" style="font-size:11px;padding:4px 10px">&#10005; Cerrar</button>
+        </div>
+        <p id="gn-detail-meta" style="font-size:11px;color:var(--ink-4);margin-bottom:16px;font-family:var(--mono)"></p>
+        <!-- Acordeón dinámico GN -->
+        <div class="gn-accordion" id="gn-accordion"></div>
+      </div><!-- /gn-detail-card -->
+
+      <!-- ── OP — OPERACIONES ── -->
+      <hr class="section-sep">
+      <div class="section-label">&#9881;&#65039;&nbsp; OP — Operaciones</div>
+
+      <!-- Card: Nueva carga OP -->
+      <div class="card">
+        <div class="card-title">Cargar módulo OP</div>
+        <div class="upload-zone" id="op-upload-zone"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="opHandleDrop(event)">
+          <input type="file" accept=".xlsx,.xls" onchange="opHandleFile(this.files[0])">
+          <div class="upload-icon">&#9881;&#65039;</div>
+          <div class="upload-title">Arrastra el Excel o haz clic para seleccionar</div>
+          <div class="upload-sub">Cualquier hoja con prefijo <strong>OP-</strong> se importa automáticamente como tabla operacional</div>
+          <div class="upload-ext"><span class="ext-tag">.xlsx</span><span class="ext-tag">.xls</span></div>
+        </div>
+        <p style="font-size:11px;color:var(--ink-4);margin-top:12px;line-height:1.6">
+          &#9432;&nbsp; Ejemplos válidos:
+          <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">OP-Turnos</code>
+          <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">OP-Capacidad</code>
+          <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">OP-Indicadores</code>
+        </p>
+      </div>
+
+      <!-- Card: Historial de versiones OP -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">
+          Historial de versiones OP
+          <span id="op-version-count-badge"
+                style="font-size:11px;font-family:var(--mono);background:var(--surface-3);border:1px solid var(--border);color:var(--ink-3);padding:1px 8px;border-radius:20px;font-weight:500;letter-spacing:0;text-transform:none;">
+            0 versiones
+          </span>
+        </div>
+        <div id="op-version-empty" class="empty-state">
+          <div class="es-icon">&#9881;&#65039;</div>
+          <div class="es-txt">No hay versiones OP cargadas aún.<br>Sube un archivo Excel para comenzar.</div>
+        </div>
+        <table class="version-table" id="op-version-table" style="display:none">
+          <thead>
+            <tr>
+              <th>Versión</th>
+              <th>Archivo</th>
+              <th>Hojas detectadas</th>
+              <th>Estado</th>
+              <th style="text-align:right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="op-version-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Card: Detalle de versión OP seleccionada -->
+      <div class="card" id="op-detail-card" style="display:none">
+        <div class="card-title" style="margin-bottom:4px;display:flex;align-items:center;justify-content:space-between">
+          <span>Detalle OP — <span id="op-detail-label" style="font-family:var(--mono);font-size:13px;color:var(--ink-3)"></span></span>
+          <button class="btn btn-sm" onclick="opCloseDetail()" style="font-size:11px;padding:4px 10px">&#10005; Cerrar</button>
+        </div>
+        <p id="op-detail-meta" style="font-size:11px;color:var(--ink-4);margin-bottom:16px;font-family:var(--mono)"></p>
+        <div class="op-accordion" id="op-accordion"></div>
+      </div><!-- /op-detail-card -->
+
+    </div><!-- /panel-param -->
+
+
+    <!-- ══════════════════════════════════════
+         PANEL 1 — Cliente & Deal
+         ══════════════════════════════════════ -->
+    <div class="panel" id="panel-1">
+      <div id="params-loaded-bar-1"></div>
+      <div class="page-header">
+        <div class="page-title">Identificaci&oacute;n del Deal</div>
+        <div class="page-sub">Defina el cliente, tipo de servicio y modelo de cobro</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Datos del cliente</div>
+        <div class="field-grid field-grid-2" style="gap:20px">
+          <div class="field" style="grid-column:1/-1">
+            <label class="field-label">Cliente</label>
+            <select id="f-cliente" onchange="updateDealCard()">
+              <option value="Banco de Occidente S.A." selected>Banco de Occidente S.A.</option>
+              <option value="Banco de Bogotá S.A.">Banco de Bogot&aacute; S.A.</option>
+              <option value="Banco AV Villas S.A.">Banco AV Villas S.A.</option>
+              <option value="Banco Popular">Banco Popular</option>
+              <option value="Porvenir S.A.">Porvenir S.A.</option>
+              <option value="Fiduciaria de Occidente S.A.">Fiduciaria de Occidente S.A.</option>
+              <option value="UNICEF">UNICEF</option>
+              <option value="Cliente Nuevo">&#10133; Cliente Nuevo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Servicio</label>
+            <select id="f-servicio" onchange="updateDealCard()">
+              <option value="SAC" selected>SAC</option>
+              <option value="Cobranzas">Cobranzas</option>
+              <option value="Ventas multicanal">Ventas multicanal</option>
+              <option value="SACO">SACO</option>
+              <option value="Plataformas">Plataformas</option>
+              <option value="Captura de Datos">Captura de Datos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Canal</label>
+            <select id="f-canal" onchange="updateDealCard()">
+              <option value="Voz" selected>Voz</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="WebChat">WebChat</option>
+              <option value="Mensajes">Mensajes</option>
+              <option value="IVR">IVR</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Modalidad</label>
+            <select id="f-modalidad">
+              <option value="Inbound" selected>Inbound</option>
+              <option value="Outbound">Outbound</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Ciudad</label>
+            <select id="f-ciudad" onchange="updateCityDefaults(); updateDealCard()">
+              <option value="Medellin" selected>Medell&iacute;n</option>
+              <option value="Bogota-Toberin">Bogot&aacute; &mdash; Toberin</option>
+              <option value="Bogota-Teusaquillo">Bogot&aacute; &mdash; Teusaquillo</option>
+              <option value="Cali">Cali</option>
+              <option value="Bucaramanga">Bucaramanga</option>
+              <option value="Barranquilla">Barranquilla</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Condiciones comerciales</div>
+        <div class="field-grid field-grid-2" style="gap:20px">
+          <div class="field">
+            <label class="field-label">Modelo de cobro</label>
+            <select id="f-modelo">
+              <option value="FTE" selected>FTE Puro</option>
+              <option value="Fijo">Precio Fijo mensual</option>
+              <option value="Hibrido">H&iacute;brido (FTE + Honorarios)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Duraci&oacute;n del contrato</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-meses" value="24" min="1" max="48">
+              <span class="input-unit">meses</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row" style="border:none; padding-top:0;">
+        <div></div>
+        <button class="btn btn-primary" onclick="goStep(2)">Siguiente &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 2 ── -->
+    <div class="panel" id="panel-2">
+      <div id="params-loaded-bar-2"></div>
+      <div class="page-header">
+        <div class="page-title">Configuraci&oacute;n del Equipo</div>
+        <div class="page-sub">Defina FTE, salarios y los perfiles de apoyo incluidos en el deal</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Agentes operativos</div>
+        <div class="field-grid field-grid-2" style="gap:20px">
+          <div class="field">
+            <label class="field-label">FTE Agentes (Agente B&aacute;sico 1)</label>
+            <input type="number" id="f-fte" value="15" min="1" max="500" oninput="updateTeamSummary()">
+          </div>
+          <div class="field">
+            <label class="field-label">Salario base agente (COP)</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-salario" value="1423500" min="1000000" step="10000">
+              <span class="input-unit">COP</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Ausentismo</label>
+            <div class="field-hint">Ref. SAC: 8.2%</div>
+            <div class="input-with-unit">
+              <input type="number" id="f-ausent" value="8.2" min="0" max="30" step="0.1">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Rotaci&oacute;n mensual</label>
+            <div class="field-hint">Ref. SAC: 7.7%</div>
+            <div class="input-with-unit">
+              <input type="number" id="f-rotacion" value="7.7" min="0" max="30" step="0.1">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Perfiles de apoyo incluidos en el deal</div>
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <input type="checkbox" id="p-dir-cuentas" checked onchange="updateTeamSummary()">
+            <label for="p-dir-cuentas">Director de Cuentas</label>
+            <span class="ratio-tag">1 : 2500</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-dir-perf" checked onchange="updateTeamSummary()">
+            <label for="p-dir-perf">Director de Performance</label>
+            <span class="ratio-tag">1 : 1500</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-jefe-op" checked onchange="updateTeamSummary()">
+            <label for="p-jefe-op">Jefe de Operaci&oacute;n</label>
+            <span class="ratio-tag">1 : 165</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-supervisor" checked onchange="updateTeamSummary()">
+            <label for="p-supervisor">Supervisor</label>
+            <span class="ratio-tag">1 : 20</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-monitor" checked onchange="updateTeamSummary()">
+            <label for="p-monitor">Monitor de Calidad</label>
+            <span class="ratio-tag">1 : 70</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-formador" checked onchange="updateTeamSummary()">
+            <label for="p-formador">Formadores</label>
+            <span class="ratio-tag">1 : 70</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-wf" checked onchange="updateTeamSummary()">
+            <label for="p-wf">Workforce</label>
+            <span class="ratio-tag">1 : 300</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-lider-ent" checked onchange="updateTeamSummary()">
+            <label for="p-lider-ent">L&iacute;der de Entrenamiento</label>
+            <span class="ratio-tag">1 : 1000</span>
+          </div>
+          <div class="toggle-row">
+            <input type="checkbox" id="p-sena" checked onchange="updateTeamSummary()">
+            <label for="p-sena">Aprendiz SENA</label>
+            <span class="ratio-tag">1 : 20</span>
+          </div>
+        </div>
+        <div class="team-summary" id="team-summary">
+          <div class="ts-item"><div class="ts-val" id="ts-fte">15</div><div class="ts-lbl">Agentes</div></div>
+          <div class="ts-divider"></div>
+          <div class="ts-item"><div class="ts-val" id="ts-apoyo">0</div><div class="ts-lbl">Perfiles apoyo</div></div>
+          <div class="ts-divider"></div>
+          <div class="ts-item"><div class="ts-val" id="ts-total">15</div><div class="ts-lbl">Total headcount</div></div>
+          <div class="ts-divider"></div>
+          <div class="ts-item"><div class="ts-val" id="ts-supervisores">1</div><div class="ts-lbl">Supervisores</div></div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="goStep(1)">&larr; Atr&aacute;s</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Siguiente &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 3 ── -->
+    <div class="panel" id="panel-3">
+      <div id="params-loaded-bar-3"></div>
+      <div class="page-header">
+        <div class="page-title">Par&aacute;metros Operativos y Financieros</div>
+        <div class="page-sub">Configure los drivers de costo y las reglas de negocio del deal</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Operaci&oacute;n</div>
+        <div class="field-grid field-grid-4" style="gap:20px">
+          <div class="field">
+            <label class="field-label">TMO</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-tmo" value="360" min="30" max="1800" step="10">
+              <span class="input-unit">seg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Horas semanales</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-horas" value="42" min="40" max="48">
+              <span class="input-unit">h</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Semanas / mes</label>
+            <input type="number" id="f-semanas" value="4.33" min="4" max="5" step="0.01">
+          </div>
+          <div class="field">
+            <label class="field-label">Formaci&oacute;n / mes</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-formacion" value="8" min="0" max="40">
+              <span class="input-unit">h</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">D&iacute;as capacitaci&oacute;n inicial</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-dias-cap" value="7" min="1" max="30">
+              <span class="input-unit">d</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Tarifa diaria capacitaci&oacute;n</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-tarifa-cap" value="20000" step="1000">
+              <span class="input-unit">COP</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Carga prestacional</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-prestacional" value="42" min="30" max="60" step="0.5">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Costos de sede &mdash; No-Payroll</div>
+        <div class="field-grid field-grid-3" style="gap:20px">
+          <div class="field">
+            <label class="field-label">Arriendo / puesto / mes</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-arriendo" value="280475" step="1000">
+              <span class="input-unit">COP</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Energ&iacute;a / puesto / mes</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-energia" value="31179" step="500">
+              <span class="input-unit">COP</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Otros (aseo, vigilancia&hellip;)</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-otros-fijos" value="55000" step="1000">
+              <span class="input-unit">COP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Reglas de negocio &amp; m&aacute;rgenes</div>
+        <div class="field-grid field-grid-4" style="gap:20px">
+          <div class="field">
+            <label class="field-label">AIU</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-aiu" value="18" min="0" max="40" step="0.1">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Margen objetivo</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-margen" value="18" min="5" max="40" step="0.5">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">ICA + GMF</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-ica" value="1.32" min="0" max="5" step="0.01">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">P&oacute;lizas</label>
+            <div class="input-with-unit">
+              <input type="number" id="f-polizas" value="0.8" min="0" max="5" step="0.01">
+              <span class="input-unit">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="goStep(2)">&larr; Atr&aacute;s</button>
+        <button class="btn btn-success" onclick="calcular()">&#9654; Calcular P&amp;G</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 4 ── -->
+    <div class="panel" id="panel-4">
+      <div class="page-header">
+        <div class="page-title">Resultados del Simulador</div>
+        <div class="page-sub" id="result-subtitle">SAC &middot; FTE Puro &middot; Medell&iacute;n</div>
+      </div>
+      <div id="results-content"></div>
+      <div class="nav-row" style="margin-top:24px">
+        <button class="btn btn-secondary" onclick="goStep(3)">&larr; Editar par&aacute;metros</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="window.print()">&#128438; Exportar PDF</button>
+          <button class="btn btn-primary" onclick="goStep(1)">&#10133; Nuevo escenario</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════ */
+var currentStep = null;  // null = param panel active
+var paramVersions = [];  // array of version objects
+var activeVersionId = null;
+
+var CITY_DEFAULTS = {
+  'Medellin':          { arriendo: 280475, energia: 31179,  otros: 55000 },
+  'Bogota-Toberin':    { arriendo: 415975, energia: 25797,  otros: 58000 },
+  'Bogota-Teusaquillo':{ arriendo: 415975, energia: 29859,  otros: 54000 },
+  'Cali':              { arriendo: 383978, energia: 43143,  otros: 75000 },
+  'Bucaramanga':       { arriendo: 391061, energia: 53322,  otros: 65000 },
+  'Barranquilla':      { arriendo: 191968, energia: 153301, otros: 80000 }
+};
+
+var SALARY_RATIOS = {
+  'p-dir-cuentas': { ratio: 2500, mult: 2.80 },
+  'p-dir-perf':    { ratio: 1500, mult: 3.20 },
+  'p-jefe-op':     { ratio: 165,  mult: 2.80 },
+  'p-supervisor':  { ratio: 20,   mult: 1.45 },
+  'p-monitor':     { ratio: 70,   mult: 1.38 },
+  'p-formador':    { ratio: 70,   mult: 1.25 },
+  'p-wf':          { ratio: 300,  mult: 1.38 },
+  'p-lider-ent':   { ratio: 1000, mult: 1.28 },
+  'p-sena':        { ratio: 20,   mult: 0.33 }
+};
+
+/* Mapping: Excel key -> form field id */
+var PARAM_MAP = {
+  'salario_base':          'f-salario',
+  'ausentismo_pct':        'f-ausent',
+  'rotacion_pct':          'f-rotacion',
+  'prestacional_pct':      'f-prestacional',
+  'tmo_seg':               'f-tmo',
+  'horas_semanales':       'f-horas',
+  'semanas_mes':           'f-semanas',
+  'formacion_horas_mes':   'f-formacion',
+  'dias_capacitacion':     'f-dias-cap',
+  'tarifa_dia_cap':        'f-tarifa-cap',
+  'arriendo_puesto':       'f-arriendo',
+  'energia_puesto':        'f-energia',
+  'otros_fijos_puesto':    'f-otros-fijos',
+  'aiu_pct':               'f-aiu',
+  'margen_objetivo_pct':   'f-margen',
+  'ica_gmf_pct':           'f-ica',
+  'polizas_pct':           'f-polizas'
+};
+
+/* ═══════════════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════════════ */
+function g(id)   { return document.getElementById(id); }
+function v(id)   { return parseFloat(g(id).value) || 0; }
+function s(id)   { return g(id).value; }
+function chk(id) { return g(id).checked; }
+
+function nowTimestamp() {
+  var d = new Date();
+  var pad = function(n, w) { return String(n).padStart(w || 2, '0'); };
+  return d.getFullYear() + '-'
+    + pad(d.getMonth() + 1) + '-'
+    + pad(d.getDate())      + ' '
+    + pad(d.getHours())     + ':'
+    + pad(d.getMinutes())   + ':'
+    + pad(d.getSeconds());
+}
+
+function generateId() {
+  return 'v_' + Date.now();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PANEL NAVIGATION
+   ═══════════════════════════════════════════════════════ */
+function showPanel(name) {
+  // Hide all panels
+  ['param','1','2','3','4'].forEach(function(id) {
+    var el = g('panel-' + id);
+    if (el) el.classList.remove('active');
+  });
+
+  // Deactivate step items and nav items
+  document.querySelectorAll('.step-item').forEach(function(el) {
+    el.classList.remove('active');
+  });
+  document.querySelectorAll('.nav-item').forEach(function(el) {
+    el.classList.remove('active');
+  });
+
+  if (name === 'param') {
+    g('panel-param').classList.add('active');
+    g('nav-param').classList.add('active');
+    currentStep = null;
+  }
+}
+
+function goStep(n) {
+  // Hide param panel, activate step panels
+  ['param','1','2','3','4'].forEach(function(id) {
+    var el = g('panel-' + id);
+    if (el) el.classList.remove('active');
+  });
+  document.querySelectorAll('.nav-item').forEach(function(el) {
+    el.classList.remove('active');
+  });
+
+  for (var i = 1; i <= 4; i++) {
+    var si = document.querySelector('[data-step="' + i + '"]');
+    si.classList.remove('active', 'done');
+    var sn = g('sn-' + i);
+    if (i < n) { si.classList.add('done'); sn.innerHTML = '&#10003;'; }
+    else        { sn.innerHTML = i; }
+  }
+
+  g('panel-' + n).classList.add('active');
+  document.querySelector('[data-step="' + n + '"]').classList.add('active');
+  currentStep = n;
+
+  if (n === 2) updateTeamSummary();
+  injectParamsBar(n);
+}
+
+function injectParamsBar(panelNum) {
+  var el = g('params-loaded-bar-' + panelNum);
+  if (!el) return;
+  if (activeVersionId) {
+    var ver = paramVersions.find(function(v) { return v.id === activeVersionId; });
+    if (ver) {
+      el.innerHTML = '<div class="params-loaded-bar">'
+        + '<span class="pl-icon">&#9881;</span>'
+        + '<span class="pl-text">Par&aacute;metros cargados desde Excel</span>'
+        + '<span class="pl-ver">' + ver.timestamp + ' &mdash; ' + ver.filename + '</span>'
+        + '</div>';
+      return;
+    }
+  }
+  el.innerHTML = '';
+}
+
+/* ═══════════════════════════════════════════════════════
+   DEAL CARD & CITY DEFAULTS
+   ═══════════════════════════════════════════════════════ */
+function updateDealCard() {
+  var client = s('f-cliente').split(' S.A.')[0].split(' S.A')[0];
+  g('dc-client').textContent = client;
+  g('dc-meta').textContent = s('f-servicio') + ' · ' + s('f-modalidad') + ' ' + s('f-canal') + ' · ' + g('f-ciudad').options[g('f-ciudad').selectedIndex].text;
+}
+
+function updateCityDefaults() {
+  var city = s('f-ciudad');
+  var d = CITY_DEFAULTS[city] || CITY_DEFAULTS['Medellin'];
+  g('f-arriendo').value = d.arriendo;
+  g('f-energia').value  = d.energia;
+  g('f-otros-fijos').value = d.otros;
+}
+
+function updateTeamSummary() {
+  var fte = v('f-fte') || 15;
+  var apoyo = 0, supervisores = 0;
+  Object.keys(SALARY_RATIOS).forEach(function(id) {
+    if (chk(id)) {
+      var hc = Math.ceil(fte / SALARY_RATIOS[id].ratio);
+      apoyo += hc;
+      if (id === 'p-supervisor') supervisores = hc;
+    }
+  });
+  g('ts-fte').textContent        = fte;
+  g('ts-apoyo').textContent      = apoyo;
+  g('ts-total').textContent      = fte + apoyo;
+  g('ts-supervisores').textContent = supervisores;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PARAMETRIZACIÓN — FILE HANDLING
+   ═══════════════════════════════════════════════════════ */
+function handleDragOver(e) {
+  e.preventDefault();
+  g('upload-zone').classList.add('drag-over');
+}
+function handleDragLeave(e) {
+  g('upload-zone').classList.remove('drag-over');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  g('upload-zone').classList.remove('drag-over');
+  var file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+function handleFileInput(e) {
+  var file = e.target.files[0];
+  if (file) processFile(file);
+  // Reset input so same file can be re-uploaded
+  e.target.value = '';
+}
+
+function processFile(file) {
+  var allowedExt = ['.xlsx', '.xls', '.csv'];
+  var ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+  if (!allowedExt.includes(ext)) {
+    showAlert('error', 'Formato no soportado', 'Solo se aceptan archivos .xlsx, .xls o .csv');
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showAlert('error', 'Archivo demasiado grande', 'El l&iacute;mite es 10 MB');
+    return;
+  }
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var params = {};
+
+      if (ext === '.csv') {
+        params = parseCSV(e.target.result);
+      } else {
+        var data = new Uint8Array(e.target.result);
+        var workbook = XLSX.read(data, { type: 'array' });
+
+        // Try sheet named "Parametros" first, else first sheet
+        var sheetName = workbook.SheetNames.includes('Parametros')
+          ? 'Parametros'
+          : workbook.SheetNames[0];
+        var sheet = workbook.Sheets[sheetName];
+        var rows  = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+        rows.forEach(function(row) {
+          if (row[0] && row[1] !== '') {
+            var key = String(row[0]).trim().toLowerCase().replace(/\s+/g, '_');
+            var val = row[1];
+            params[key] = val;
+          }
+        });
+      }
+
+      var version = {
+        id:        generateId(),
+        timestamp: nowTimestamp(),
+        filename:  file.name,
+        filesize:  (file.size / 1024).toFixed(1) + ' KB',
+        params:    params,
+        paramCount: Object.keys(params).length
+      };
+
+      paramVersions.unshift(version); // newest first
+      activateVersion(version.id, false); // apply params silently
+      renderVersionHistory();
+      showAlert('success',
+        'Versión ' + version.timestamp + ' cargada correctamente',
+        file.name + ' &mdash; ' + version.paramCount + ' parámetros importados');
+
+    } catch (err) {
+      showAlert('error', 'Error al procesar el archivo', err.message || 'Verifique que el archivo siga la plantilla Nexa.');
+    }
+  };
+
+  if (ext === '.csv') {
+    reader.readAsText(file);
+  } else {
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function parseCSV(text) {
+  var params = {};
+  var lines = text.split('\n');
+  lines.forEach(function(line) {
+    var parts = line.split(',');
+    if (parts.length >= 2 && parts[0].trim()) {
+      var key = parts[0].trim().toLowerCase().replace(/\s+/g, '_');
+      var val = parts[1].trim();
+      var num = parseFloat(val);
+      params[key] = isNaN(num) ? val : num;
+    }
+  });
+  return params;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PARAMETRIZACIÓN — APPLY PARAMS TO FORM
+   ═══════════════════════════════════════════════════════ */
+function activateVersion(id, showNotif) {
+  var ver = paramVersions.find(function(v) { return v.id === id; });
+  if (!ver) return;
+
+  activeVersionId = id;
+
+  // Apply known params to form fields
+  var applied = 0;
+  Object.keys(PARAM_MAP).forEach(function(key) {
+    if (ver.params[key] !== undefined) {
+      var fieldId = PARAM_MAP[key];
+      var el = g(fieldId);
+      if (el) {
+        el.value = ver.params[key];
+        applied++;
+      }
+    }
+  });
+
+  // Update topbar chip
+  g('topbar-param-chip').style.display = '';
+
+  // Update deal card version badge
+  g('dc-param-ver').style.display = '';
+  g('dc-param-ver-text').textContent = ver.timestamp;
+
+  if (showNotif) {
+    showAlert('info',
+      'Versión activada: ' + ver.timestamp,
+      applied + ' parámetros aplicados al simulador &mdash; ' + ver.filename);
+  }
+
+  renderVersionHistory();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PARAMETRIZACIÓN — VERSION HISTORY RENDER
+   ═══════════════════════════════════════════════════════ */
+function renderVersionHistory() {
+  var empty = g('version-empty');
+  var table = g('version-table');
+  var tbody = g('version-tbody');
+  var badge = g('version-count-badge');
+
+  badge.textContent = paramVersions.length + (paramVersions.length === 1 ? ' versión' : ' versiones');
+
+  if (paramVersions.length === 0) {
+    empty.style.display = '';
+    table.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  table.style.display = '';
+
+  var rows = paramVersions.map(function(ver, idx) {
+    var isActive = ver.id === activeVersionId;
+    var statusBadge = isActive
+      ? '<span class="version-badge vbadge-active">&#10003; Activa</span>'
+      : '<span class="version-badge vbadge-prev">Anterior</span>';
+
+    return '<tr class="' + (isActive ? 'active-version' : '') + '">'
+      + '<td><span class="version-ts">' + ver.timestamp + '</span></td>'
+      + '<td><span class="version-name">' + escHtml(ver.filename) + '</span>'
+      + '<br><span style="font-size:11px;color:var(--ink-4)">' + ver.filesize + ' &middot; ' + ver.paramCount + ' params</span></td>'
+      + '<td><span style="font-family:var(--mono);font-size:12px;color:var(--ink-3)">' + ver.paramCount + ' campos</span></td>'
+      + '<td>' + statusBadge + '</td>'
+      + '<td>'
+      +   '<div class="version-actions">'
+      +     (!isActive ? '<button class="btn btn-secondary btn-sm" onclick="activateVersion(\'' + ver.id + '\', true)">Activar</button>' : '')
+      +     '<button class="btn btn-secondary btn-sm" onclick="previewVersion(\'' + ver.id + '\')">&#128269; Ver</button>'
+      +     '<button class="btn btn-danger btn-sm" onclick="deleteVersion(\'' + ver.id + '\')">&#128465;</button>'
+      +   '</div>'
+      + '</td>'
+      + '</tr>';
+  }).join('');
+
+  tbody.innerHTML = rows;
+}
+
+function deleteVersion(id) {
+  if (!confirm('¿Eliminar esta versión del historial?')) return;
+  paramVersions = paramVersions.filter(function(v) { return v.id !== id; });
+  if (activeVersionId === id) {
+    activeVersionId = paramVersions.length > 0 ? paramVersions[0].id : null;
+    if (activeVersionId) activateVersion(activeVersionId, false);
+    else {
+      g('topbar-param-chip').style.display = 'none';
+      g('dc-param-ver').style.display = 'none';
+    }
+  }
+  renderVersionHistory();
+}
+
+function previewVersion(id) {
+  var ver = paramVersions.find(function(v) { return v.id === id; });
+  if (!ver) return;
+
+  var rows = Object.keys(ver.params).map(function(k) {
+    return '<div class="param-preview-row">'
+      + '<span class="param-key">' + escHtml(k) + '</span>'
+      + '<span class="param-val">' + escHtml(String(ver.params[k])) + '</span>'
+      + '</div>';
+  }).join('');
+
+  var modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px';
+  modal.innerHTML = '<div style="background:#fff;border-radius:16px;width:700px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.18);overflow:hidden">'
+    + '<div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">'
+    +   '<div style="flex:1">'
+    +     '<div style="font-size:15px;font-weight:600;color:var(--ink)">Vista previa &mdash; ' + escHtml(ver.filename) + '</div>'
+    +     '<div style="font-size:12px;color:var(--ink-4);font-family:var(--mono);margin-top:2px">' + ver.timestamp + ' &middot; ' + ver.paramCount + ' parámetros</div>'
+    +   '</div>'
+    +   '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="background:var(--surface-3);border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px;color:var(--ink-2)">&#10005; Cerrar</button>'
+    + '</div>'
+    + '<div style="padding:20px 24px;overflow-y:auto">'
+    +   '<div class="param-preview-grid">' + rows + '</div>'
+    + '</div>'
+    + '</div>';
+
+  document.body.appendChild(modal);
+  modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   ALERT
+   ═══════════════════════════════════════════════════════ */
+function showAlert(type, title, msg) {
+  var iconMap = { success: '&#10003;', error: '&#10007;', info: '&#8505;' };
+  var classMap = { success: 'alert-success', error: 'alert-error', info: 'alert-info' };
+  var html = '<div class="alert ' + classMap[type] + '">'
+    + '<div class="alert-icon">' + iconMap[type] + '</div>'
+    + '<div class="alert-body">'
+    +   '<div class="alert-title">' + title + '</div>'
+    +   '<div class="alert-msg">' + msg + '</div>'
+    + '</div>'
+    + '<button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:18px;opacity:.5;padding:0 4px;color:inherit;margin-left:auto">&#10005;</button>'
+    + '</div>';
+
+  var area = g('param-alert-area');
+  area.innerHTML = html;
+  setTimeout(function() {
+    var el = area.firstChild;
+    if (el) el.style.transition = 'opacity .4s'; el.style.opacity = '0';
+    setTimeout(function() { if (area.firstChild) area.innerHTML = ''; }, 400);
+  }, 5000);
+}
+
+/* ═══════════════════════════════════════════════════════
+   TEMPLATE DOWNLOAD (generates a sample XLSX via SheetJS)
+   ═══════════════════════════════════════════════════════ */
+function downloadTemplate() {
+  var data = [
+    ['Campo', 'Valor', 'Descripcion'],
+    ['salario_base',        1423500, 'Salario base agente (COP)'],
+    ['ausentismo_pct',      8.2,     'Tasa de ausentismo (%)'],
+    ['rotacion_pct',        7.7,     'Rotacion mensual (%)'],
+    ['prestacional_pct',    42,      'Carga prestacional (%)'],
+    ['tmo_seg',             360,     'Tiempo medio de operacion (seg)'],
+    ['horas_semanales',     42,      'Horas semanales por agente'],
+    ['semanas_mes',         4.33,    'Semanas por mes'],
+    ['formacion_horas_mes', 8,       'Horas de formacion por mes'],
+    ['dias_capacitacion',   7,       'Dias de capacitacion inicial'],
+    ['tarifa_dia_cap',      20000,   'Tarifa diaria capacitacion (COP)'],
+    ['arriendo_puesto',     280475,  'Arriendo por puesto/mes (COP)'],
+    ['energia_puesto',      31179,   'Energia por puesto/mes (COP)'],
+    ['otros_fijos_puesto',  55000,   'Otros costos fijos puesto/mes (COP)'],
+    ['aiu_pct',             18,      'Porcentaje AIU (%)'],
+    ['margen_objetivo_pct', 18,      'Margen objetivo (%)'],
+    ['ica_gmf_pct',         1.32,    'ICA + GMF (%)'],
+    ['polizas_pct',         0.8,     'Polizas (%)']
+  ];
+
+  var ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{ wch: 28 }, { wch: 14 }, { wch: 42 }];
+
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Parametros');
+  XLSX.writeFile(wb, 'Nexa_Parametros_Plantilla.xlsx');
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILITY
+   ═══════════════════════════════════════════════════════ */
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════════════════════════════════════════════════
+   CALCULATOR
+   ═══════════════════════════════════════════════════════ */
+function fmtCOP(n) {
+  var r = Math.round(n);
+  if (Math.abs(r) >= 1e9) return '$' + (r/1e9).toFixed(2) + ' B';
+  if (Math.abs(r) >= 1e6) return '$' + (r/1e6).toFixed(1) + ' M';
+  return '$' + r.toLocaleString('es-CO');
+}
+function fmtFull(n) { return '$' + Math.round(n).toLocaleString('es-CO'); }
+function pct(n, dec) { dec = dec !== undefined ? dec : 1; return (n * 100).toFixed(dec) + '%'; }
+
+function calcular() {
+  var fte        = v('f-fte');
+  var salario    = v('f-salario');
+  var ausent     = v('f-ausent') / 100;
+  var rotacion   = v('f-rotacion') / 100;
+  var prestac    = v('f-prestacional') / 100;
+  var horas      = v('f-horas');
+  var semanas    = v('f-semanas');
+  var formacion  = v('f-formacion');
+  var diasCap    = v('f-dias-cap');
+  var tarifaCap  = v('f-tarifa-cap');
+  var arriendo   = v('f-arriendo');
+  var energia    = v('f-energia');
+  var otrosFijos = v('f-otros-fijos');
+  var aiuPct     = v('f-aiu') / 100;
+  var margenPct  = v('f-margen') / 100;
+  var icaPct     = v('f-ica') / 100;
+  var polizasPct = v('f-polizas') / 100;
+
+  var salCargado     = salario * (1 + prestac);
+  var payrollAgentes = fte * salCargado;
+
+  var payrollApoyo = 0;
+  Object.keys(SALARY_RATIOS).forEach(function(id) {
+    if (chk(id)) {
+      var r = SALARY_RATIOS[id];
+      payrollApoyo += Math.ceil(fte / r.ratio) * salario * r.mult * (1 + prestac);
+    }
+  });
+
+  var capInicial = (fte * diasCap * tarifaCap) / 12;
+  var capRotac   = fte * rotacion * diasCap * tarifaCap;
+  var capTotal   = capInicial + capRotac;
+
+  var noPayroll  = fte * (arriendo + energia + otrosFijos);
+  var costoBase  = payrollAgentes + payrollApoyo + capTotal + noPayroll;
+  var costoConAIU = costoBase * (1 + aiuPct);
+  var aiuAbs     = costoConAIU - costoBase;
+
+  var totalDeduccion = margenPct + icaPct + polizasPct;
+  var ingreso    = costoConAIU / (1 - totalDeduccion);
+
+  var margenAbs  = ingreso * margenPct;
+  var icaAbs     = ingreso * icaPct;
+  var polizasAbs = ingreso * polizasPct;
+  var margenReal = margenAbs / ingreso;
+  var tarifaFTE  = ingreso / fte;
+
+  var horasMes         = horas * semanas;
+  var horasLogueadas   = horasMes * (1 - ausent);
+  var horasProductivas = horasLogueadas - formacion;
+  var tmoH             = v('f-tmo') / 3600;
+  var llamadasFTE      = tmoH > 0 ? Math.floor(horasProductivas / tmoH) : 0;
+  var llamadasTotal    = llamadasFTE * fte;
+  var tarifaLlamada    = llamadasTotal > 0 ? ingreso / llamadasTotal : 0;
+
+  var meses        = v('f-meses');
+  var ingresoTotal = ingreso * meses;
+
+  var marginOK    = margenReal >= margenPct - 0.005;
+  var marginTxt   = marginOK
+    ? 'Margen dentro del objetivo (' + pct(margenPct) + ' objetivo)'
+    : 'Margen por debajo del objetivo — revise parámetros';
+  var bannerClass = marginOK ? 'status-ok' : 'status-warn';
+
+  var html = '';
+
+  html += '<div class="status-banner ' + bannerClass + '">';
+  html += '<div class="status-icon">' + (marginOK ? '&#10003;' : '&#9888;') + '</div>';
+  html += '<div><div class="status-title">' + marginTxt + '</div>';
+  html += '<div class="status-sub">' + s('f-cliente') + ' &middot; ' + s('f-servicio') + ' &middot; ' + g('f-ciudad').options[g('f-ciudad').selectedIndex].text + ' &middot; ' + fte + ' FTE</div></div>';
+  html += '<div class="status-value">' + pct(margenReal) + '</div>';
+  html += '</div>';
+
+  html += '<div class="kpi-grid">';
+  html += kpi('primary', 'Ingreso mensual',       fmtCOP(ingreso),      s('f-cliente').split(' S.A')[0], '');
+  html += kpi('', 'Tarifa por FTE',               fmtCOP(tarifaFTE),    'agente / mes', '');
+  html += kpi('', 'Margen bruto',                 pct(margenReal),      fmtCOP(margenAbs) + ' / mes', marginOK ? 'delta-ok' : 'delta-warn', pct(margenPct) + ' objetivo');
+  html += kpi('', 'Costo base mensual',           fmtCOP(costoBase),    'sin AIU ni margen', '');
+  html += kpi('', 'Llamadas estimadas',           Math.round(llamadasTotal).toLocaleString('es-CO'), 'TMO ' + v('f-tmo') + 's &middot; ' + fte + ' FTE', '');
+  html += kpi('', 'Ingreso total contrato',       fmtCOP(ingresoTotal), meses + ' meses', '');
+  html += '</div>';
+
+  var wfItems = [
+    { label: 'Payroll agentes',   val: payrollAgentes, color: '#3B72E8' },
+    { label: 'Payroll apoyo',     val: payrollApoyo,   color: '#85B7EB' },
+    { label: 'Capacitación',val: capTotal,        color: '#B5D4F4' },
+    { label: 'Sede (no-payroll)', val: noPayroll,      color: '#0A7C4E' },
+    { label: 'AIU',               val: aiuAbs,         color: '#E9A030' },
+    { label: 'ICA + GMF',         val: icaAbs,         color: '#F09595' },
+    { label: 'Pólizas',      val: polizasAbs,     color: '#F5C4B3' },
+    { label: 'Margen',            val: margenAbs,      color: '#97C459' }
+  ];
+
+  html += '<div class="card">';
+  html += '<div class="card-title">Estructura del precio &mdash; composición del ingreso</div>';
+  html += '<div class="waterfall">';
+  wfItems.forEach(function(item) {
+    var w = Math.min(100, (item.val / ingreso) * 100);
+    html += '<div class="wf-row">'
+      + '<div class="wf-label">' + item.label + '</div>'
+      + '<div class="wf-bar-track"><div class="wf-bar" style="width:' + w.toFixed(1) + '%;background:' + item.color + '"></div></div>'
+      + '<div class="wf-amount">' + fmtCOP(item.val) + '</div>'
+      + '<div class="wf-pct">' + pct(item.val / ingreso) + '</div>'
+      + '</div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card">';
+  html += '<div class="card-title">Estado de resultados &mdash; mensual</div>';
+  html += '<table class="pg-table">';
+  html += '<thead><tr><th>Componente</th><th class="num">Valor mensual</th><th class="num">% sobre ingreso</th></tr></thead>';
+  html += '<tbody>';
+  html += pgRow('', 'Payroll agentes',                      payrollAgentes, ingreso, '#3B72E8');
+  html += pgRow('indent', 'Salario cargado por agente',     salCargado,     ingreso, null, true);
+  html += pgRow('', 'Payroll perfiles de apoyo',            payrollApoyo,   ingreso, '#85B7EB');
+  html += pgRow('', 'Capacitación (inicial + rotación)', capTotal, ingreso, '#B5D4F4');
+  html += pgRow('indent', 'Cap. inicial (prorrateada)',      capInicial,     ingreso, null, true);
+  html += pgRow('indent', 'Cap. rotación mensual',     capRotac,       ingreso, null, true);
+  html += pgRow('', 'Costos de sede (no-payroll)',          noPayroll,      ingreso, '#0A7C4E');
+  html += '<tr class="subtotal"><td>Costo base</td><td class="num">' + fmtFull(costoBase) + '</td><td class="pct-col">' + pct(costoBase/ingreso) + '</td></tr>';
+  html += pgRow('', 'AIU aplicado (' + (aiuPct*100).toFixed(0) + '%)', aiuAbs, ingreso, '#E9A030');
+  html += pgRow('', 'ICA + GMF',     icaAbs,     ingreso, '#F09595');
+  html += pgRow('', 'Pólizas',  polizasAbs, ingreso, '#F5C4B3');
+  html += '<tr class="margin-row"><td>Margen bruto</td><td class="num">' + fmtFull(margenAbs) + '</td><td class="pct-col">' + pct(margenReal) + '</td></tr>';
+  html += '<tr class="total"><td>Ingreso total</td><td class="num">' + fmtFull(ingreso) + '</td><td class="pct-col">100.0%</td></tr>';
+  html += '</tbody></table></div>';
+
+  if (llamadasTotal > 0) {
+    html += '<div class="card">';
+    html += '<div class="card-title">Referencia BPaaS &mdash; tarifa por interacción</div>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">';
+    html += miniStat('Tarifa / llamada',        fmtFull(tarifaLlamada), 'base para modelo BPaaS');
+    html += miniStat('Llamadas / mes',          Math.round(llamadasTotal).toLocaleString('es-CO'), 'estimado con TMO ' + v('f-tmo') + 's');
+    html += miniStat('Hrs productivas / FTE',   horasProductivas.toFixed(1) + 'h', 'descontando ausentismo y formación');
+    html += '</div></div>';
+  }
+
+  html += '<div class="result-meta">';
+  [s('f-cliente'), s('f-servicio'), s('f-modalidad') + ' ' + s('f-canal'),
+   g('f-ciudad').options[g('f-ciudad').selectedIndex].text,
+   s('f-modelo'), fte + ' FTE', v('f-meses') + ' meses'].forEach(function(t) {
+    html += '<span class="meta-tag">' + t + '</span>';
+  });
+  if (activeVersionId) {
+    var ver = paramVersions.find(function(v) { return v.id === activeVersionId; });
+    if (ver) html += '<span class="meta-tag" style="background:var(--purple-dim);color:var(--purple);border-color:#D8C5F8">&#9881; ' + ver.timestamp + '</span>';
+  }
+  html += '</div>';
+
+  g('results-content').innerHTML = html;
+  g('result-subtitle').textContent = s('f-servicio') + ' · ' + s('f-modelo') + ' · ' + g('f-ciudad').options[g('f-ciudad').selectedIndex].text;
+  goStep(4);
+}
+
+function kpi(cls, label, value, sub, deltaClass, deltaText) {
+  var html = '<div class="kpi-card ' + cls + '">';
+  html += '<div class="kpi-label">' + label + '</div>';
+  html += '<div class="kpi-value">' + value + '</div>';
+  if (sub) html += '<div class="kpi-sub">' + sub + '</div>';
+  if (deltaClass && deltaText) html += '<div class="kpi-delta ' + deltaClass + '">' + deltaText + '</div>';
+  html += '</div>';
+  return html;
+}
+
+function pgRow(extraClass, label, val, total, dotColor, isSmall) {
+  var dot  = dotColor ? '<span class="dot-indicator" style="background:' + dotColor + '"></span>' : '';
+  var size = isSmall  ? 'style="font-size:12px;color:var(--ink-3)"' : '';
+  return '<tr><td class="' + (extraClass||'') + '" ' + size + '>' + dot + label + '</td>'
+    + '<td class="num" ' + size + '>' + fmtFull(val) + '</td>'
+    + '<td class="pct-col" ' + size + '>' + pct(val/total) + '</td></tr>';
+}
+
+function miniStat(label, value, sub) {
+  return '<div style="padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius)">'
+    + '<div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-4);margin-bottom:6px">' + label + '</div>'
+    + '<div style="font-size:20px;font-weight:600;font-family:var(--mono);color:var(--ink)">' + value + '</div>'
+    + '<div style="font-size:11px;color:var(--ink-4);margin-top:3px">' + sub + '</div>'
+    + '</div>';
+}
+
+// Init
+updateTeamSummary();
+updateDealCard();
+
+/* ═══════════════════════════════════════════════════════
+   HR — HUMAN RESOURCES  versioning + preview (dinámico)
+   ═══════════════════════════════════════════════════════ */
+
+var HR_VERSIONS  = [];
+var HR_VIEW_ID   = null;
+var HR_RATIOS_SVC = '';
+var HR_RATIOS_ALL = [];
+
+/* Títulos descriptivos para hojas conocidas */
+var HR_SHEET_DESC = {
+  lv:             'Listas de valores maestras',
+  salariobasico:  'Parámetros salariales base',
+  nomina:         'Cargos y salarios por tipo de equipo',
+  segsocial:      'Seguridad social y parafiscales',
+  prestaciones:   'Prestaciones sociales',
+  recargos:       'Factores de recargo sobre salario',
+  ratios:         'Ratio 1 perfil de apoyo por N agentes'
+};
+
+var TIPO_CLASS = {
+  'Empleado':                          'type-empleado',
+  'Equipo de Soporte y Mantenimiento': 'type-soporte',
+  'Equipo de HITL':                    'type-hitl',
+  'Roles de Implementación':           'type-impl'
+};
+
+/* ── Persistencia ── */
+function hrSave() {
+  try { localStorage.setItem('nexa_hr_versions', JSON.stringify(HR_VERSIONS)); } catch(e){}
+}
+function hrLoad() {
+  try { var s = localStorage.getItem('nexa_hr_versions'); if (s) HR_VERSIONS = JSON.parse(s); } catch(e){}
+}
+
+/* ── Drag & drop ── */
+
+/* ── Limpieza de hoja Excel: elimina columnas __EMPTY, columnas sin datos y filas vacías ── */
+function cleanSheet(ws) {
+  var raw = XLSX.utils.sheet_to_json(ws, { defval: null });
+  if (!raw.length) return [];
+
+  /* 1. quitar keys __EMPTY_X y keys en blanco de cada fila */
+  var rows = raw.map(function(r) {
+    var c = {};
+    Object.keys(r).forEach(function(k) {
+      if (!k.startsWith('__EMPTY') && k.trim() !== '') c[k] = r[k];
+    });
+    return c;
+  });
+
+  /* 2. detectar qué columnas tienen al menos un valor real */
+  var allKeys = Object.keys(rows[0] || {});
+  var validKeys = allKeys.filter(function(k) {
+    return rows.some(function(r) {
+      return r[k] !== null && r[k] !== undefined && String(r[k]).trim() !== '';
+    });
+  });
+
+  /* 3. reconstruir filas solo con columnas válidas y descartar filas completamente vacías */
+  return rows
+    .map(function(r) {
+      var c = {};
+      validKeys.forEach(function(k) { c[k] = r[k]; });
+      return c;
+    })
+    .filter(function(r) {
+      return validKeys.some(function(k) {
+        return r[k] !== null && r[k] !== undefined && String(r[k]).trim() !== '';
+      });
+    });
+}
+
+function hrHandleDrop(e) {
+  e.preventDefault();
+  g('hr-upload-zone').classList.remove('drag-over');
+  var f = e.dataTransfer.files[0];
+  if (f) hrHandleFile(f);
+}
+
+/* ── Parsear Excel — detecta TODAS las hojas HR- dinámicamente ── */
+function hrHandleFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var wb = XLSX.read(ev.target.result, { type: 'array' });
+      var hrSheets = wb.SheetNames.filter(function(n){ return n.startsWith('HR-'); });
+      if (!hrSheets.length) { alert('No se encontraron hojas con prefijo HR- en este archivo.'); return; }
+
+      /* data: { [key]: rows[], _sheetMap: [{key, name}] } */
+      var data = { _sheetMap: [] };
+      hrSheets.forEach(function(name) {
+        var key = name.replace('HR-', '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        data[key] = cleanSheet(wb.Sheets[name]);
+        data._sheetMap.push({ key: key, name: name });
+      });
+
+      var now = new Date();
+      var ts  = now.getFullYear() + '-'
+              + String(now.getMonth()+1).padStart(2,'0') + '-'
+              + String(now.getDate()).padStart(2,'0') + ' '
+              + String(now.getHours()).padStart(2,'0') + ':'
+              + String(now.getMinutes()).padStart(2,'0') + ':'
+              + String(now.getSeconds()).padStart(2,'0');
+
+      var ver = { id: now.getTime(), archivo: file.name, cargado: ts,
+                  hojas: hrSheets, productiva: true, data: data };
+
+      HR_VERSIONS.forEach(function(v){ v.productiva = false; });
+      HR_VERSIONS.unshift(ver);
+      hrSave();
+      hrRenderVersionTable();
+      hrOpenDetail(ver.id);
+    } catch(err) { alert('Error al procesar el archivo: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ── Tabla de versiones ── */
+function hrRenderVersionTable() {
+  var cnt   = g('hr-version-count-badge');
+  var emp   = g('hr-version-empty');
+  var tbl   = g('hr-version-table');
+  var tbody = g('hr-version-tbody');
+
+  cnt.textContent = HR_VERSIONS.length + (HR_VERSIONS.length === 1 ? ' versión' : ' versiones');
+
+  if (!HR_VERSIONS.length) { emp.style.display='flex'; tbl.style.display='none'; return; }
+  emp.style.display = 'none'; tbl.style.display = 'table';
+
+  tbody.innerHTML = HR_VERSIONS.map(function(v) {
+    var rowCls = v.productiva ? 'hr-row-prod' : (HR_VIEW_ID===v.id ? 'hr-row-selected' : '');
+    var badge  = v.productiva
+      ? '<span class="badge-prod">Productiva</span>'
+      : '<span class="badge-hist">Historial</span>';
+    var activarBtn = !v.productiva
+      ? '<button class="btn btn-sm btn-ghost" style="font-size:11px;padding:3px 8px" onclick="hrMarkProd('+v.id+')">&#9733; Activar</button>'
+      : '<span style="font-size:11px;color:var(--ink-4)">—</span>';
+    return '<tr class="'+rowCls+'" id="hr-vrow-'+v.id+'">'
+      + '<td class="hr-ver-ts">'+v.cargado+'</td>'
+      + '<td style="font-size:12px">'+v.archivo+'</td>'
+      + '<td style="font-size:11px;color:var(--ink-3)">'+v.hojas.join(' · ')+'</td>'
+      + '<td>'+badge+'</td>'
+      + '<td style="text-align:right;white-space:nowrap">'
+        + '<span style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-end">'
+        + '<button class="btn btn-sm" style="font-size:11px;padding:3px 10px" onclick="hrOpenDetail('+v.id+')">&#128065; Ver</button>'
+        + activarBtn
+        + '<button class="btn btn-sm" style="font-size:11px;padding:3px 8px;color:var(--red);border-color:var(--red)" onclick="hrDeleteVer('+v.id+')">&#128465;</button>'
+        + '</span></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function hrMarkProd(id) {
+  HR_VERSIONS.forEach(function(v){ v.productiva = (v.id === id); });
+  hrSave(); hrRenderVersionTable();
+}
+
+function hrDeleteVer(id) {
+  if (!confirm('¿Eliminar esta versión HR? La acción no se puede deshacer.')) return;
+  var idx = HR_VERSIONS.findIndex(function(v){ return v.id === id; });
+  if (idx === -1) return;
+  var wasProd = HR_VERSIONS[idx].productiva;
+  HR_VERSIONS.splice(idx, 1);
+  if (wasProd && HR_VERSIONS.length) HR_VERSIONS[0].productiva = true;
+  hrSave();
+  if (HR_VIEW_ID === id) hrCloseDetail();
+  hrRenderVersionTable();
+}
+
+/* ── Abrir detalle — construye el acordeón dinámicamente ── */
+function hrOpenDetail(id) {
+  var ver = HR_VERSIONS.find(function(v){ return v.id === id; });
+  if (!ver) return;
+  HR_VIEW_ID = id;
+
+  /* resaltar fila */
+  document.querySelectorAll('#hr-version-tbody tr').forEach(function(tr){ tr.classList.remove('hr-row-selected'); });
+  var row = g('hr-vrow-' + id);
+  if (row && !ver.productiva) row.classList.add('hr-row-selected');
+
+  g('hr-detail-label').textContent = ver.cargado;
+  g('hr-detail-meta').textContent  = ver.archivo + '  ·  ' + ver.hojas.length + ' hojas HR detectadas'
+    + (ver.productiva ? '  ·  ★ Versión productiva' : '');
+  g('hr-detail-card').style.display = 'block';
+
+  /* construir acordeón dinámicamente para TODAS las hojas de esta versión */
+  var d       = ver.data;
+  var sheetMap = d._sheetMap || [];
+  var acc     = g('hr-accordion');
+  acc.innerHTML = '';
+
+  sheetMap.forEach(function(s, idx) {
+    var key  = s.key;
+    var name = s.name;     /* nombre original: HR-Nomina, HR-MiNuevaHoja, etc. */
+    var desc = HR_SHEET_DESC[key] || '';
+    var rows = d[key] || [];
+    var isRatios = (key === 'ratios');
+
+    /* construir el item */
+    var item = document.createElement('div');
+    item.className = 'hr-acc-item';
+    item.id = 'acc-' + key;
+
+    var bodyInner = isRatios
+      ? '<div class="hr-ratios-filter" id="ratios-filter-'+key+'"></div><div id="ratios-table-wrap-'+key+'"></div>'
+      : '';
+
+    item.innerHTML =
+      '<div class="hr-acc-header" onclick="hrToggleAcc(\''+key+'\')">'
+        + '<div class="hr-acc-title">'
+          + '<span>'+name+'</span>'
+          + '<span class="hr-acc-badge" id="badge-'+key+'">—</span>'
+          + (desc ? '<span style="font-size:11px;color:var(--ink-4);font-weight:400">'+desc+'</span>' : '')
+        + '</div>'
+        + '<span class="hr-acc-chevron">&#9660;</span>'
+      + '</div>'
+      + '<div class="hr-acc-body" id="body-'+key+'">' + bodyInner + '</div>';
+
+    acc.appendChild(item);
+
+    /* renderizar contenido según tipo de hoja */
+    if (key === 'lv') {
+      hrRenderLV(key, rows);
+    } else if (key === 'nomina') {
+      hrRenderNomina(key, rows);
+    } else if (key === 'ratios') {
+      HR_RATIOS_ALL = rows;
+      HR_RATIOS_SVC = '';
+      hrRenderRatios(key, rows);
+    } else {
+      hrRenderAuto(key, rows);
+    }
+  });
+
+  /* abrir el primer acordeón */
+  if (sheetMap.length) hrToggleAcc(sheetMap[0].key);
+
+  g('hr-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function hrCloseDetail() {
+  g('hr-detail-card').style.display = 'none';
+  HR_VIEW_ID = null;
+  document.querySelectorAll('#hr-version-tbody tr').forEach(function(tr){ tr.classList.remove('hr-row-selected'); });
+}
+
+function hrToggleAcc(key) {
+  var item = g('acc-' + key);
+  if (item) item.classList.toggle('open');
+}
+
+/* ── HR-LV: cada columna es una lista independiente ── */
+function hrRenderLV(key, rows) {
+  g('badge-' + key).textContent = rows.length + ' filas';
+  if (!rows.length) { g('body-'+key).innerHTML = '<p style="padding:14px;font-size:12px;color:var(--ink-4)">Sin datos</p>'; return; }
+  var cols = Object.keys(rows[0]);
+  var lists = {};
+  cols.forEach(function(c){ lists[c] = []; });
+  rows.forEach(function(r){
+    cols.forEach(function(c){ if (r[c] !== null && r[c] !== undefined) lists[c].push(String(r[c]).trim()); });
+  });
+  var maxLen = Math.max.apply(null, cols.map(function(c){ return lists[c].length; }));
+  var html = '<table class="hr-prev-table"><thead><tr>';
+  cols.forEach(function(c){ html += '<th>'+c+' <span style="font-weight:400;opacity:.6">('+lists[c].length+')</span></th>'; });
+  html += '</tr></thead><tbody>';
+  for (var i = 0; i < maxLen; i++) {
+    html += '<tr>';
+    cols.forEach(function(c){ html += '<td>'+(lists[c][i] !== undefined ? lists[c][i] : '')+'</td>'; });
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  g('body-' + key).innerHTML = html;
+}
+
+/* ── HR-Nomina: agrupada por columna "Tipo" ── */
+function hrRenderNomina(key, rows) {
+  g('badge-' + key).textContent = rows.length + ' registros';
+  if (!rows.length) { g('body-'+key).innerHTML = '<p style="padding:14px;font-size:12px;color:var(--ink-4)">Sin datos</p>'; return; }
+  var keys  = Object.keys(rows[0]);
+  var kTipo = keys.find(function(k){ return k.trim().toLowerCase() === 'tipo'; })    || keys[0];
+  var kRol  = keys.find(function(k){ return k.trim().toLowerCase() === 'rol'; })     || keys[1];
+  var kSal  = keys.find(function(k){ return k.trim().toLowerCase() === 'salario'; }) || keys[2];
+  var groups = {}, order = [];
+  rows.forEach(function(r){
+    var t = r[kTipo] ? String(r[kTipo]).trim() : '_';
+    if (!groups[t]) { groups[t] = []; order.push(t); }
+    groups[t].push(r);
+  });
+  var html = '<table class="hr-prev-table"><thead><tr><th>Tipo</th><th>Rol</th><th style="text-align:right">Salario (COP)</th></tr></thead><tbody>';
+  order.forEach(function(t){
+    var cls = TIPO_CLASS[t] || 'type-empleado';
+    groups[t].forEach(function(r, i){
+      var rol = r[kRol] ? String(r[kRol]).trim() : '';
+      var sal = r[kSal] !== null ? parseFloat(r[kSal]).toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:0}) : '-';
+      html += '<tr><td>'+(i===0 ? '<span class="type-badge '+cls+'">'+t+'</span>' : '')+'</td>'
+            + '<td>'+rol+'</td><td class="num">$ '+sal+'</td></tr>';
+    });
+  });
+  html += '</tbody></table>';
+  g('body-' + key).innerHTML = html;
+}
+
+/* ── HR-Ratios: filtrable por columna "Servicio" ── */
+function hrRenderRatios(key, rows) {
+  g('badge-' + key).textContent = rows.length + ' registros';
+  if (!rows.length) return;
+  var ks   = Object.keys(rows[0]);
+  var kSvc = ks.find(function(k){ return k.trim().toLowerCase() === 'servicio'; }) || ks[1];
+  var svcs = [];
+  rows.forEach(function(r){ var s = r[kSvc]; if (s && svcs.indexOf(s) === -1) svcs.push(s); });
+  HR_RATIOS_SVC = svcs[0] || '';
+  var pills = svcs.map(function(s){
+    return '<span class="hr-svc-pill'+(s===HR_RATIOS_SVC?' active':'')+'" onclick="hrFilterRatios(\''+s.replace(/'/g,"\\'")+'\')">' + s + '</span>';
+  }).join('');
+  g('ratios-filter-' + key).innerHTML = pills;
+  hrFilterRatios(HR_RATIOS_SVC);
+}
+
+function hrFilterRatios(svc) {
+  HR_RATIOS_SVC = svc;
+  document.querySelectorAll('.hr-svc-pill').forEach(function(p){ p.classList.toggle('active', p.textContent === svc); });
+  var rows = HR_RATIOS_ALL;
+  if (!rows.length) return;
+  var ks     = Object.keys(rows[0]);
+  var kCargo = ks.find(function(k){ return k.trim().toLowerCase().startsWith('cargo'); }) || ks[0];
+  var kSvc   = ks.find(function(k){ return k.trim().toLowerCase() === 'servicio'; })      || ks[1];
+  var kAg    = ks.find(function(k){ return k.trim().toLowerCase() === 'agentes'; })       || ks[2];
+  var filtered = rows.filter(function(r){ return r[kSvc] === svc; });
+  var html = '<table class="hr-prev-table"><thead><tr><th>Cargo</th><th style="text-align:right">Agentes por perfil</th></tr></thead><tbody>';
+  filtered.forEach(function(r){
+    var cargo = r[kCargo] ? String(r[kCargo]).trim() : '';
+    var ag    = r[kAg];
+    var disp  = (ag !== null && ag !== undefined) ? Number(ag).toLocaleString('es-CO') : '-';
+    var style = (ag === 0 || ag === null) ? ' style="color:var(--ink-4)"' : '';
+    html += '<tr><td>'+cargo+'</td><td class="num"'+style+'>'+disp+'</td></tr>';
+  });
+  html += '</tbody></table>';
+  /* el contenedor puede tener sufijo del key */
+  var wrap = document.getElementById('ratios-table-wrap-ratios') || document.getElementById('ratios-table-wrap');
+  if (wrap) wrap.innerHTML = html;
+}
+
+/* ── Renderizado genérico para cualquier hoja nueva ── */
+function hrRenderAuto(key, rows) {
+  g('badge-' + key).textContent = rows.length + ' registros';
+  if (!rows.length) { g('body-'+key).innerHTML = '<p style="padding:14px;font-size:12px;color:var(--ink-4)">Sin datos</p>'; return; }
+  var cols = Object.keys(rows[0]);
+  var html = '<table class="hr-prev-table"><thead><tr>';
+  cols.forEach(function(c){ html += '<th>'+c+'</th>'; });
+  html += '</tr></thead><tbody>';
+  rows.forEach(function(r){
+    html += '<tr>';
+    cols.forEach(function(c){
+      var v = r[c];
+      if (v === null || v === undefined) { html += '<td style="color:var(--ink-4)">—</td>'; return; }
+      var n = parseFloat(v);
+      if (!isNaN(n) && v !== '') {
+        if (n > 0 && n < 1) {
+          html += '<td class="pct">'+(n*100).toFixed(2)+' %</td>';
+        } else {
+          html += '<td class="num">'+n.toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:2})+'</td>';
+        }
+      } else {
+        html += '<td>'+String(v).trim()+'</td>';
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  g('body-' + key).innerHTML = html;
+}
+
+/* ── Inicialización ── */
+hrLoad();
+hrRenderVersionTable();
+(function(){
+  var prod = HR_VERSIONS.find(function(v){ return v.productiva; });
+  if (prod) hrOpenDetail(prod.id);
+})();
+
+/* ═══════════════════════════════════════════════════════
+   GN — GENERAL  versioning + preview (dinámico)
+   ═══════════════════════════════════════════════════════ */
+
+var GN_VERSIONS  = [];
+var GN_VIEW_ID   = null;
+
+/* ── Persistencia ── */
+function gnSave() {
+  try { localStorage.setItem('nexa_gn_versions', JSON.stringify(GN_VERSIONS)); } catch(e){}
+}
+function gnLoad() {
+  try { var s = localStorage.getItem('nexa_gn_versions'); if (s) GN_VERSIONS = JSON.parse(s); } catch(e){}
+}
+
+/* ── Drag & drop ── */
+function gnHandleDrop(e) {
+  e.preventDefault();
+  g('gn-upload-zone').classList.remove('drag-over');
+  var f = e.dataTransfer.files[0];
+  if (f) gnHandleFile(f);
+}
+
+/* ── Parsear Excel — detecta TODAS las hojas GN- ── */
+function gnHandleFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var wb = XLSX.read(ev.target.result, { type: 'array' });
+      var gnSheets = wb.SheetNames.filter(function(n){ return n.startsWith('GN-'); });
+      if (!gnSheets.length) {
+        alert('No se encontraron hojas con prefijo GN- en este archivo.');
+        return;
+      }
+      var data = { _sheetMap: [] };
+      var totalRows = 0;
+      gnSheets.forEach(function(name) {
+        var key  = name.replace('GN-', '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        var rows = cleanSheet(wb.Sheets[name]);
+        data[key] = rows;
+        data._sheetMap.push({ key: key, name: name, rows: rows.length });
+        totalRows += rows.length;
+      });
+
+      var now = new Date();
+      var ts  = now.getFullYear() + '-'
+              + String(now.getMonth()+1).padStart(2,'0') + '-'
+              + String(now.getDate()).padStart(2,'0') + ' '
+              + String(now.getHours()).padStart(2,'0') + ':'
+              + String(now.getMinutes()).padStart(2,'0') + ':'
+              + String(now.getSeconds()).padStart(2,'0');
+
+      var ver = { id: now.getTime(), archivo: file.name, cargado: ts,
+                  hojas: gnSheets, totalRows: totalRows, productiva: true, data: data };
+
+      GN_VERSIONS.forEach(function(v){ v.productiva = false; });
+      GN_VERSIONS.unshift(ver);
+      gnSave();
+      gnRenderVersionTable();
+      gnOpenDetail(ver.id);
+    } catch(err) { alert('Error al procesar el archivo GN: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ── Tabla de versiones ── */
+function gnRenderVersionTable() {
+  var cnt   = g('gn-version-count-badge');
+  var emp   = g('gn-version-empty');
+  var tbl   = g('gn-version-table');
+  var tbody = g('gn-version-tbody');
+
+  cnt.textContent = GN_VERSIONS.length + (GN_VERSIONS.length === 1 ? ' versión' : ' versiones');
+
+  if (!GN_VERSIONS.length) { emp.style.display = 'flex'; tbl.style.display = 'none'; return; }
+  emp.style.display = 'none'; tbl.style.display = 'table';
+
+  tbody.innerHTML = GN_VERSIONS.map(function(v) {
+    var rowCls = v.productiva ? 'gn-row-prod' : (GN_VIEW_ID === v.id ? 'gn-row-selected' : '');
+    var badge  = v.productiva
+      ? '<span class="badge-prod">Productiva</span>'
+      : '<span class="badge-hist">Historial</span>';
+    var activarBtn = !v.productiva
+      ? '<button class="btn btn-sm btn-ghost" style="font-size:11px;padding:3px 8px" onclick="gnMarkProd('+v.id+')">&#9733; Activar</button>'
+      : '<span style="font-size:11px;color:var(--ink-4)">—</span>';
+    return '<tr class="'+rowCls+'" id="gn-vrow-'+v.id+'">'
+      + '<td class="gn-ver-ts">'+v.cargado+'</td>'
+      + '<td style="font-size:12px">'+v.archivo+'</td>'
+      + '<td style="font-size:11px;color:var(--ink-3)">'+v.hojas.join(' · ')+'</td>'
+      + '<td>'+badge+'</td>'
+      + '<td style="text-align:right">'
+        + '<span style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-end">'
+        + '<button class="btn btn-sm" style="font-size:11px;padding:3px 10px" onclick="gnOpenDetail('+v.id+')">&#128065; Ver</button>'
+        + activarBtn
+        + '<button class="btn btn-sm" style="font-size:11px;padding:3px 8px;color:var(--red);border-color:var(--red)" onclick="gnDeleteVer('+v.id+')">&#128465;</button>'
+        + '</span></td>'
+      + '</tr>';
+  }).join('');
+}
+
+/* ── Marcar productiva ── */
+function gnMarkProd(id) {
+  GN_VERSIONS.forEach(function(v){ v.productiva = (v.id === id); });
+  gnSave();
+  gnRenderVersionTable();
+}
+
+/* ── Eliminar versión ── */
+function gnDeleteVer(id) {
+  if (!confirm('¿Eliminar esta versión GN? La acción no se puede deshacer.')) return;
+  var idx = GN_VERSIONS.findIndex(function(v){ return v.id === id; });
+  if (idx === -1) return;
+  var wasProd = GN_VERSIONS[idx].productiva;
+  GN_VERSIONS.splice(idx, 1);
+  if (wasProd && GN_VERSIONS.length) GN_VERSIONS[0].productiva = true;
+  gnSave();
+  if (GN_VIEW_ID === id) gnCloseDetail();
+  gnRenderVersionTable();
+}
+
+/* ── Abrir detalle — acordeón dinámico ── */
+function gnOpenDetail(id) {
+  var ver = GN_VERSIONS.find(function(v){ return v.id === id; });
+  if (!ver) return;
+  GN_VIEW_ID = id;
+
+  document.querySelectorAll('#gn-version-tbody tr').forEach(function(tr){ tr.classList.remove('gn-row-selected'); });
+  var row = g('gn-vrow-' + id);
+  if (row && !ver.productiva) row.classList.add('gn-row-selected');
+
+  g('gn-detail-label').textContent = ver.cargado;
+  g('gn-detail-meta').textContent  = ver.archivo
+    + '  ·  ' + ver.hojas.length + ' hojas GN'
+    + '  ·  ' + (ver.totalRows || 0) + ' registros totales'
+    + (ver.productiva ? '  ·  ★ Versión productiva' : '');
+
+  g('gn-detail-card').style.display = 'block';
+  gnBuildAccordion('gn-accordion', ver.data);
+  g('gn-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function gnCloseDetail() {
+  g('gn-detail-card').style.display = 'none';
+  GN_VIEW_ID = null;
+  document.querySelectorAll('#gn-version-tbody tr').forEach(function(tr){ tr.classList.remove('gn-row-selected'); });
+}
+
+/* ── Construcción dinámica del acordeón ── */
+function gnBuildAccordion(containerId, d) {
+  var acc = g(containerId);
+  if (!acc) return;
+  acc.innerHTML = '';
+  var sm = d._sheetMap || [];
+
+  sm.forEach(function(s) {
+    var key  = s.key;
+    var name = s.name;
+    var rows = d[key] || [];
+    var cols = rows.length ? Object.keys(rows[0]).length : 0;
+
+    var item = document.createElement('div');
+    item.className = 'gn-acc-item';
+    item.id = 'gn-acc-' + key;
+
+    item.innerHTML =
+      '<div class="gn-acc-header" onclick="gnToggleAcc(\''+key+'\')">'
+        + '<div class="gn-acc-title">'
+          + '<span>'+name+'</span>'
+          + '<span class="gn-acc-badge">'+rows.length+' registros</span>'
+          + (cols ? '<span class="gn-acc-desc">'+cols+' columnas</span>' : '')
+        + '</div>'
+        + '<span class="gn-acc-chevron">&#9660;</span>'
+      + '</div>'
+      + '<div class="gn-acc-body" id="gn-body-'+key+'"></div>';
+
+    acc.appendChild(item);
+    gnRenderSheet('gn-body-' + key, rows);
+  });
+
+  if (sm.length) gnToggleAcc(sm[0].key);
+}
+
+function gnToggleAcc(key) {
+  var item = g('gn-acc-' + key);
+  if (item) item.classList.toggle('open');
+}
+
+/* ── Renderizado universal de una hoja ── */
+function gnRenderSheet(bodyId, rows) {
+  var el = g(bodyId);
+  if (!el) return;
+  if (!rows || !rows.length) {
+    el.innerHTML = '<p style="padding:14px;font-size:12px;color:var(--ink-4)">Sin datos en esta hoja</p>';
+    return;
+  }
+
+  var cols    = Object.keys(rows[0]);
+  var isLV    = gnDetectLV(rows, cols);
+
+  /* detectar columna filtrable (categoría, tipo, servicio, grupo…) */
+  var filterCol = null;
+  if (!isLV && rows.length > 10) {
+    var fc = cols.find(function(c){
+      var cl = c.trim().toLowerCase();
+      return cl==='categoria'||cl==='tipo'||cl==='servicio'||cl==='grupo'||cl==='agrupador';
+    });
+    if (fc) {
+      var uniq = [];
+      rows.forEach(function(r){ var v=r[fc]; if(v && uniq.indexOf(v)===-1) uniq.push(v); });
+      if (uniq.length > 1 && uniq.length <= 20) filterCol = fc;
+    }
+  }
+
+  if (isLV) {
+    el.innerHTML = gnRenderLVHtml(rows, cols);
+  } else if (filterCol) {
+    gnRenderFilterable(el, rows, cols, filterCol);
+  } else {
+    el.innerHTML = gnRenderTableHtml(rows, cols);
+  }
+}
+
+/* Detecta "lista de valores": muchas celdas nulas fuera de la primera columna */
+function gnDetectLV(rows, cols) {
+  if (rows.length < 3 || cols.length < 2) return false;
+  var nulls = 0, total = 0;
+  rows.forEach(function(r){
+    cols.slice(1).forEach(function(c){ total++; if (r[c]===null||r[c]===undefined) nulls++; });
+  });
+  return total > 0 && (nulls / total) > 0.4;
+}
+
+/* LV: cada columna es una lista independiente */
+function gnRenderLVHtml(rows, cols) {
+  var lists = {};
+  cols.forEach(function(c){ lists[c]=[]; });
+  rows.forEach(function(r){
+    cols.forEach(function(c){ if(r[c]!==null&&r[c]!==undefined) lists[c].push(String(r[c]).trim()); });
+  });
+  var maxLen = Math.max.apply(null, cols.map(function(c){ return lists[c].length; }));
+  var html = '<table class="gn-prev-table"><thead><tr>';
+  cols.forEach(function(c){ html+='<th>'+c+' <span style="font-weight:400;opacity:.6">('+lists[c].length+')</span></th>'; });
+  html += '</tr></thead><tbody>';
+  for (var i=0; i<maxLen; i++) {
+    html += '<tr>';
+    cols.forEach(function(c){ html+='<td>'+(lists[c][i]!==undefined?lists[c][i]:'')+'</td>'; });
+    html += '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+
+/* Tabla con filtro por columna de categoría */
+function gnRenderFilterable(el, rows, cols, filterCol) {
+  var uniq = [];
+  rows.forEach(function(r){ var v=r[filterCol]; if(v&&uniq.indexOf(v)===-1) uniq.push(v); });
+  var active = uniq[0];
+
+  var pillsHtml = '<div class="gn-filter-bar" id="gnf-'+filterCol+'">'
+    + uniq.map(function(v){
+        return '<span class="gn-pill'+(v===active?' active':'')+'"'
+          +' onclick="gnApplyFilter(this,'+JSON.stringify(rows)+','+JSON.stringify(cols)
+          +',\''+filterCol+'\',\''+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\',\'gnt-'+filterCol+'\')">'
+          +v+'</span>';
+      }).join('')
+    + '</div>'
+    + '<div id="gnt-'+filterCol+'"></div>';
+
+  el.innerHTML = pillsHtml;
+  gnApplyFilter(
+    el.querySelector('.gn-pill.active'),
+    rows, cols, filterCol, active, 'gnt-'+filterCol
+  );
+}
+
+function gnApplyFilter(pill, rows, cols, filterCol, val, tableId) {
+  if (pill) {
+    var bar = pill.parentElement;
+    if (bar) bar.querySelectorAll('.gn-pill').forEach(function(p){ p.classList.toggle('active', p.textContent.trim()===val); });
+  }
+  var filtered = rows.filter(function(r){ return r[filterCol]===val; });
+  var wrap = g(tableId);
+  if (wrap) wrap.innerHTML = gnRenderTableHtml(filtered, cols);
+}
+
+/* Tabla genérica */
+function gnRenderTableHtml(rows, cols) {
+  var html = '<table class="gn-prev-table"><thead><tr>';
+  cols.forEach(function(c){ html+='<th>'+c+'</th>'; });
+  html += '</tr></thead><tbody>';
+  rows.forEach(function(r){
+    html += '<tr>';
+    cols.forEach(function(c){ html += gnCellHtml(r[c]); });
+    html += '</tr>';
+  });
+  return html + '</tbody></table>';
+}
+
+/* Celda con formato automático */
+function gnCellHtml(v) {
+  if (v===null||v===undefined||String(v).trim()==='') return '<td class="empty">—</td>';
+  var s = String(v).trim();
+  var n = parseFloat(s);
+  if (!isNaN(n) && s!=='') {
+    if (n>0 && n<1 && s.indexOf('.')!==-1)
+      return '<td class="pct">'+(n*100).toFixed(2)+' %</td>';
+    if (Math.abs(n)>=1000)
+      return '<td class="num">'+n.toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:2})+'</td>';
+    return '<td class="num">'+s+'</td>';
+  }
+  return '<td>'+s+'</td>';
+}
+
+/* ── Inicialización GN ── */
+gnLoad();
+gnRenderVersionTable();
+(function(){
+  var prod = GN_VERSIONS.find(function(v){ return v.productiva; });
+  if (prod) gnOpenDetail(prod.id);
+})();
+
+/* ════════════════════════════════════════════════════════════
+   OP — OPERACIONES
+   ════════════════════════════════════════════════════════════ */
+var OP_VERSIONS = [];
+var OP_VIEW_ID  = null;
+
+function opSave() {
+  try { localStorage.setItem('nexa_op_versions', JSON.stringify(OP_VERSIONS)); } catch(e){}
+}
+function opLoad() {
+  try { var s = localStorage.getItem('nexa_op_versions'); if (s) OP_VERSIONS = JSON.parse(s); } catch(e){}
+}
+
+function opHandleDrop(e) {
+  e.preventDefault();
+  g('op-upload-zone').classList.remove('drag-over');
+  var f = e.dataTransfer.files[0];
+  if (f) opHandleFile(f);
+}
+
+function opHandleFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var wb = XLSX.read(ev.target.result, { type: 'array' });
+      var opSheets = wb.SheetNames.filter(function(n){ return n.startsWith('OP-'); });
+      if (!opSheets.length) {
+        alert('No se encontraron hojas con prefijo OP- en este archivo.');
+        return;
+      }
+      var data = { _sheetMap: [] };
+      var totalRows = 0;
+      opSheets.forEach(function(name) {
+        var key  = name.replace('OP-', '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        var rows = cleanSheet(wb.Sheets[name]);
+        data[key] = rows;
+        data._sheetMap.push({ key: key, name: name, rows: rows.length });
+        totalRows += rows.length;
+      });
+
+      var now = new Date();
+      var ts  = now.getFullYear() + '-'
+              + String(now.getMonth()+1).padStart(2,'0') + '-'
+              + String(now.getDate()).padStart(2,'0') + ' '
+              + String(now.getHours()).padStart(2,'0') + ':'
+              + String(now.getMinutes()).padStart(2,'0') + ':'
+              + String(now.getSeconds()).padStart(2,'0');
+
+      var ver = { id: now.getTime(), archivo: file.name, cargado: ts,
+                  hojas: opSheets, totalRows: totalRows, productiva: true, data: data };
+
+      OP_VERSIONS.forEach(function(v){ v.productiva = false; });
+      OP_VERSIONS.unshift(ver);
+      opSave();
+      opRenderVersionTable();
+      opOpenDetail(ver.id);
+    } catch(err) { alert('Error al procesar el archivo OP: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function opRenderVersionTable() {
+  var cnt   = g('op-version-count-badge');
+  var emp   = g('op-version-empty');
+  var tbl   = g('op-version-table');
+  var tbody = g('op-version-tbody');
+
+  cnt.textContent = OP_VERSIONS.length + (OP_VERSIONS.length === 1 ? ' versión' : ' versiones');
+
+  if (!OP_VERSIONS.length) { emp.style.display = 'flex'; tbl.style.display = 'none'; return; }
+  emp.style.display = 'none'; tbl.style.display = 'table';
+
+  tbody.innerHTML = OP_VERSIONS.map(function(v) {
+    var rowCls = v.productiva ? 'op-row-prod' : (OP_VIEW_ID === v.id ? 'op-row-selected' : '');
+    var badge  = v.productiva
+      ? '<span class="badge-prod">Productiva</span>'
+      : '<span class="badge-hist">Historial</span>';
+    var activarBtn = !v.productiva
+      ? '<button class="btn btn-sm btn-ghost" style="font-size:11px;padding:3px 8px" onclick="opMarkProd('+v.id+')">&#9733; Activar</button>'
+      : '<span style="font-size:11px;color:var(--ink-4)">—</span>';
+    return '<tr class="'+rowCls+'" id="op-vrow-'+v.id+'">'
+      + '<td class="op-ver-ts">'+v.cargado+'</td>'
+      + '<td style="font-size:12px">'+v.archivo+'</td>'
+      + '<td style="font-size:11px;color:var(--ink-3)">'+v.hojas.join(' · ')+'</td>'
+      + '<td>'+badge+'</td>'
+      + '<td style="text-align:right">'
+        + '<span style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-end">'
+        + '<button class="btn btn-sm" style="font-size:11px;padding:3px 10px" onclick="opOpenDetail('+v.id+')">&#128065; Ver</button>'
+        + activarBtn
+        + '<button class="btn btn-sm" style="font-size:11px;padding:3px 8px;color:var(--red);border-color:var(--red)" onclick="opDeleteVer('+v.id+')">&#128465;</button>'
+        + '</span></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function opMarkProd(id) {
+  OP_VERSIONS.forEach(function(v){ v.productiva = (v.id === id); });
+  opSave();
+  opRenderVersionTable();
+}
+
+function opDeleteVer(id) {
+  if (!confirm('¿Eliminar esta versión OP? La acción no se puede deshacer.')) return;
+  var idx = OP_VERSIONS.findIndex(function(v){ return v.id === id; });
+  if (idx === -1) return;
+  var wasProd = OP_VERSIONS[idx].productiva;
+  OP_VERSIONS.splice(idx, 1);
+  if (wasProd && OP_VERSIONS.length) OP_VERSIONS[0].productiva = true;
+  opSave();
+  if (OP_VIEW_ID === id) opCloseDetail();
+  opRenderVersionTable();
+}
+
+function opOpenDetail(id) {
+  var ver = OP_VERSIONS.find(function(v){ return v.id === id; });
+  if (!ver) return;
+  OP_VIEW_ID = id;
+
+  document.querySelectorAll('#op-version-tbody tr').forEach(function(tr){ tr.classList.remove('op-row-selected'); });
+  var row = g('op-vrow-' + id);
+  if (row && !ver.productiva) row.classList.add('op-row-selected');
+
+  g('op-detail-label').textContent = ver.cargado;
+  g('op-detail-meta').textContent  = ver.archivo
+    + '  ·  ' + ver.hojas.length + ' hojas OP'
+    + '  ·  ' + (ver.totalRows || 0) + ' registros totales'
+    + (ver.productiva ? '  ·  ★ Versión productiva' : '');
+
+  g('op-detail-card').style.display = 'block';
+  opBuildAccordion('op-accordion', ver.data);
+  g('op-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function opCloseDetail() {
+  g('op-detail-card').style.display = 'none';
+  OP_VIEW_ID = null;
+  document.querySelectorAll('#op-version-tbody tr').forEach(function(tr){ tr.classList.remove('op-row-selected'); });
+}
+
+function opBuildAccordion(containerId, d) {
+  var acc = g(containerId);
+  if (!acc) return;
+  acc.innerHTML = '';
+  var sm = d._sheetMap || [];
+
+  sm.forEach(function(s) {
+    var key  = s.key;
+    var name = s.name;
+    var rows = d[key] || [];
+    var cols = rows.length ? Object.keys(rows[0]).length : 0;
+
+    var item = document.createElement('div');
+    item.className = 'op-acc-item';
+    item.id = 'op-acc-' + key;
+
+    item.innerHTML =
+      '<div class="op-acc-header" onclick="opToggleAcc(\''+key+'\')">'
+        + '<div class="op-acc-title">'
+          + '<span>'+name+'</span>'
+          + '<span class="op-acc-badge">'+rows.length+' registros</span>'
+          + (cols ? '<span class="op-acc-desc">'+cols+' columnas</span>' : '')
+        + '</div>'
+        + '<span class="op-acc-chevron">&#9660;</span>'
+      + '</div>'
+      + '<div class="op-acc-body" id="op-body-'+key+'"></div>';
+
+    acc.appendChild(item);
+    opRenderSheet('op-body-' + key, rows);
+  });
+
+  if (sm.length) opToggleAcc(sm[0].key);
+}
+
+function opToggleAcc(key) {
+  var item = g('op-acc-' + key);
+  if (item) item.classList.toggle('open');
+}
+
+function opRenderSheet(bodyId, rows) {
+  var el = g(bodyId);
+  if (!el) return;
+  if (!rows || !rows.length) {
+    el.innerHTML = '<p style="padding:14px;font-size:12px;color:var(--ink-4)">Sin datos en esta hoja</p>';
+    return;
+  }
+
+  var cols      = Object.keys(rows[0]);
+  var isLV      = opDetectLV(rows, cols);
+  var filterCol = null;
+
+  if (!isLV && rows.length > 10) {
+    var fc = cols.find(function(c){
+      var cl = c.trim().toLowerCase();
+      return cl==='categoria'||cl==='tipo'||cl==='servicio'||cl==='grupo'||cl==='agrupador';
+    });
+    if (fc) {
+      var uniq = [];
+      rows.forEach(function(r){ var v=r[fc]; if(v && uniq.indexOf(v)===-1) uniq.push(v); });
+      if (uniq.length > 1 && uniq.length <= 20) filterCol = fc;
+    }
+  }
+
+  if (isLV) {
+    el.innerHTML = opRenderLVHtml(rows, cols);
+  } else if (filterCol) {
+    opRenderFilterable(el, rows, cols, filterCol);
+  } else {
+    el.innerHTML = opRenderTableHtml(rows, cols);
+  }
+}
+
+function opDetectLV(rows, cols) {
+  if (rows.length < 3 || cols.length < 2) return false;
+  var nulls = 0, total = 0;
+  rows.forEach(function(r){
+    cols.slice(1).forEach(function(c){ total++; if (r[c]===null||r[c]===undefined) nulls++; });
+  });
+  return total > 0 && (nulls / total) > 0.4;
+}
+
+function opRenderLVHtml(rows, cols) {
+  var lists = {};
+  cols.forEach(function(c){ lists[c]=[]; });
+  rows.forEach(function(r){
+    cols.forEach(function(c){ if(r[c]!==null&&r[c]!==undefined) lists[c].push(String(r[c]).trim()); });
+  });
+  var maxLen = Math.max.apply(null, cols.map(function(c){ return lists[c].length; }));
+  var html = '<table class="op-prev-table"><thead><tr>';
+  cols.forEach(function(c){ html+='<th>'+c+' <span style="font-weight:400;opacity:.6">('+lists[c].length+')</span></th>'; });
+  html += '</tr></thead><tbody>';
+  for (var i=0; i<maxLen; i++) {
+    html += '<tr>';
+    cols.forEach(function(c){ html+='<td>'+(lists[c][i]!==undefined?lists[c][i]:'')+'</td>'; });
+    html += '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+
+function opRenderFilterable(el, rows, cols, filterCol) {
+  var uniq = [];
+  rows.forEach(function(r){ var v=r[filterCol]; if(v&&uniq.indexOf(v)===-1) uniq.push(v); });
+  var active = uniq[0];
+
+  var pillsHtml = '<div class="op-filter-bar" id="opf-'+filterCol+'">'
+    + uniq.map(function(v){
+        return '<span class="op-pill'+(v===active?' active':'')+'"'
+          +' onclick="opApplyFilter(this,'+JSON.stringify(rows)+','+JSON.stringify(cols)
+          +',\''+filterCol+'\',\''+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\',\'opt-'+filterCol+'\')">'
+          +v+'</span>';
+      }).join('')
+    + '</div>'
+    + '<div id="opt-'+filterCol+'"></div>';
+
+  el.innerHTML = pillsHtml;
+  opApplyFilter(
+    el.querySelector('.op-pill.active'),
+    rows, cols, filterCol, active, 'opt-'+filterCol
+  );
+}
+
+function opApplyFilter(pill, rows, cols, filterCol, val, tableId) {
+  if (pill) {
+    var bar = pill.parentElement;
+    if (bar) bar.querySelectorAll('.op-pill').forEach(function(p){ p.classList.toggle('active', p.textContent.trim()===val); });
+  }
+  var filtered = rows.filter(function(r){ return r[filterCol]===val; });
+  var wrap = g(tableId);
+  if (wrap) wrap.innerHTML = opRenderTableHtml(filtered, cols);
+}
+
+function opRenderTableHtml(rows, cols) {
+  var html = '<table class="op-prev-table"><thead><tr>';
+  cols.forEach(function(c){ html+='<th>'+c+'</th>'; });
+  html += '</tr></thead><tbody>';
+  rows.forEach(function(r){
+    html += '<tr>';
+    cols.forEach(function(c){ html += opCellHtml(r[c]); });
+    html += '</tr>';
+  });
+  return html + '</tbody></table>';
+}
+
+function opCellHtml(v) {
+  if (v===null||v===undefined||String(v).trim()==='') return '<td class="empty">—</td>';
+  var s = String(v).trim();
+  var n = parseFloat(s);
+  if (!isNaN(n) && s!=='') {
+    if (n>0 && n<1 && s.indexOf('.')!==-1)
+      return '<td class="pct">'+(n*100).toFixed(2)+' %</td>';
+    if (Math.abs(n)>=1000)
+      return '<td class="num">'+n.toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:2})+'</td>';
+    return '<td class="num">'+s+'</td>';
+  }
+  return '<td>'+s+'</td>';
+}
+
+/* ── Inicialización OP ── */
+opLoad();
+opRenderVersionTable();
+(function(){
+  var prod = OP_VERSIONS.find(function(v){ return v.productiva; });
+  if (prod) opOpenDetail(prod.id);
+})();
+
+</script>
+</body>
