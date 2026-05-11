@@ -1252,101 +1252,6 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
         <div class="page-sub">Cargue el archivo Excel maestro con los par&aacute;metros base del simulador. Cada carga genera una versi&oacute;n con marca de tiempo.</div>
       </div>
 
-      <!-- Alert area -->
-      <div id="param-alert-area"></div>
-
-      <!-- Upload card -->
-      <div class="card">
-        <div class="card-title">Cargar nuevo archivo de par&aacute;metros</div>
-
-        <div class="upload-zone" id="upload-zone"
-             ondragover="handleDragOver(event)"
-             ondragleave="handleDragLeave(event)"
-             ondrop="handleDrop(event)">
-          <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileInput(event)" id="file-input">
-          <div class="upload-icon">📊</div>
-          <div class="upload-title">Arrastre su archivo aqu&iacute; o haga clic para seleccionar</div>
-          <div class="upload-sub">El archivo debe seguir la plantilla Nexa de par&aacute;metros</div>
-          <div class="upload-ext">
-            <span class="ext-tag">.xlsx</span>
-            <span class="ext-tag">.xls</span>
-            <span class="ext-tag">.csv</span>
-          </div>
-        </div>
-
-        <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
-          <span class="template-link" onclick="downloadTemplate()">
-            &#11015; Descargar plantilla Excel
-          </span>
-          <span style="font-size:11px; color:var(--ink-4)">
-            Tama&ntilde;o m&aacute;ximo: 10 MB
-          </span>
-        </div>
-      </div>
-
-      <!-- Version history card -->
-      <div class="card">
-        <div class="card-title" style="margin-bottom:16px">
-          Historial de versiones
-          <span id="version-count-badge"
-                style="font-size:11px;font-family:var(--mono);background:var(--surface-3);border:1px solid var(--border);color:var(--ink-3);padding:1px 8px;border-radius:20px;font-weight:500;letter-spacing:0;text-transform:none;">
-            0 versiones
-          </span>
-        </div>
-
-        <div id="version-history-container">
-          <div class="empty-state" id="version-empty">
-            <div class="es-icon">📂</div>
-            <div class="es-txt">No hay versiones cargadas a&uacute;n.<br>Suba un archivo Excel para comenzar.</div>
-          </div>
-          <table class="version-table" id="version-table" style="display:none">
-            <thead>
-              <tr>
-                <th>Versi&oacute;n</th>
-                <th>Archivo</th>
-                <th>Par&aacute;metros</th>
-                <th>Estado</th>
-                <th style="text-align:right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="version-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Template schema reference -->
-      <div class="card">
-        <div class="card-title">Esquema esperado del Excel</div>
-        <div style="font-size:12px; color:var(--ink-3); margin-bottom:14px;">
-          El archivo debe contener una hoja llamada <code style="background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:var(--mono)">Parametros</code> con las siguientes columnas:
-        </div>
-        <table class="version-table">
-          <thead>
-            <tr><th>Campo (columna A)</th><th>Valor (columna B)</th><th>Descripci&oacute;n</th></tr>
-          </thead>
-          <tbody>
-            <tr><td class="version-ts">salario_base</td><td class="version-ts">1423500</td><td>Salario base agente (COP)</td></tr>
-            <tr><td class="version-ts">ausentismo_pct</td><td class="version-ts">8.2</td><td>Tasa de ausentismo (%)</td></tr>
-            <tr><td class="version-ts">rotacion_pct</td><td class="version-ts">7.7</td><td>Rotaci&oacute;n mensual (%)</td></tr>
-            <tr><td class="version-ts">prestacional_pct</td><td class="version-ts">42</td><td>Carga prestacional (%)</td></tr>
-            <tr><td class="version-ts">tmo_seg</td><td class="version-ts">360</td><td>Tiempo medio de operaci&oacute;n (seg)</td></tr>
-            <tr><td class="version-ts">horas_semanales</td><td class="version-ts">42</td><td>Horas semanales por agente</td></tr>
-            <tr><td class="version-ts">semanas_mes</td><td class="version-ts">4.33</td><td>Semanas por mes</td></tr>
-            <tr><td class="version-ts">formacion_horas_mes</td><td class="version-ts">8</td><td>Horas de formaci&oacute;n por mes</td></tr>
-            <tr><td class="version-ts">dias_capacitacion</td><td class="version-ts">7</td><td>D&iacute;as de capacitaci&oacute;n inicial</td></tr>
-            <tr><td class="version-ts">tarifa_dia_cap</td><td class="version-ts">20000</td><td>Tarifa diaria capacitaci&oacute;n (COP)</td></tr>
-            <tr><td class="version-ts">arriendo_puesto</td><td class="version-ts">280475</td><td>Arriendo por puesto/mes (COP)</td></tr>
-            <tr><td class="version-ts">energia_puesto</td><td class="version-ts">31179</td><td>Energ&iacute;a por puesto/mes (COP)</td></tr>
-            <tr><td class="version-ts">otros_fijos_puesto</td><td class="version-ts">55000</td><td>Otros costos fijos puesto/mes (COP)</td></tr>
-            <tr><td class="version-ts">aiu_pct</td><td class="version-ts">18</td><td>Porcentaje AIU (%)</td></tr>
-            <tr><td class="version-ts">margen_objetivo_pct</td><td class="version-ts">18</td><td>Margen objetivo (%)</td></tr>
-            <tr><td class="version-ts">ica_gmf_pct</td><td class="version-ts">1.32</td><td>ICA + GMF (%)</td></tr>
-            <tr><td class="version-ts">polizas_pct</td><td class="version-ts">0.8</td><td>P&oacute;lizas (%)</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-
       <!-- ── HR — HUMAN RESOURCES ── -->
       <hr class="section-sep">
       <div class="section-label">&#128101;&nbsp; HR — Human Resources</div>
@@ -1363,6 +1268,11 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
           <div class="upload-title">Arrastra el Excel o haz clic para seleccionar</div>
           <div class="upload-sub">Hojas HR-LV · HR-SalarioBasico · HR-Nomina · HR-Recargos · HR-SegSocial · HR-Prestaciones · HR-Ratios</div>
           <div class="upload-ext"><span class="ext-tag">.xlsx</span><span class="ext-tag">.xls</span></div>
+        </div>
+        <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+          <span class="template-link" onclick="hrDownloadProductiva()">
+            &#11015; Descargar última versión productiva HR
+          </span>
         </div>
       </div>
 
@@ -1421,6 +1331,11 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
           <div class="upload-title">Arrastra el Excel o haz clic para seleccionar</div>
           <div class="upload-sub">Cualquier hoja con prefijo <strong>GN-</strong> se importa automáticamente como tabla maestra</div>
           <div class="upload-ext"><span class="ext-tag">.xlsx</span><span class="ext-tag">.xls</span></div>
+        </div>
+        <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+          <span class="template-link" onclick="gnDownloadProductiva()">
+            &#11015; Descargar última versión productiva GN
+          </span>
         </div>
         <p style="font-size:11px;color:var(--ink-4);margin-top:12px;line-height:1.6">
           &#9432;&nbsp; Ejemplos válidos:
@@ -1484,6 +1399,11 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
           <div class="upload-title">Arrastra el Excel o haz clic para seleccionar</div>
           <div class="upload-sub">Cualquier hoja con prefijo <strong>OP-</strong> se importa automáticamente como tabla operacional</div>
           <div class="upload-ext"><span class="ext-tag">.xlsx</span><span class="ext-tag">.xls</span></div>
+        </div>
+        <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+          <span class="template-link" onclick="opDownloadProductiva()">
+            &#11015; Descargar última versión productiva OP
+          </span>
         </div>
         <p style="font-size:11px;color:var(--ink-4);margin-top:12px;line-height:1.6">
           &#9432;&nbsp; Ejemplos válidos:
@@ -2787,7 +2707,6 @@ function hrOpenDetail(id) {
   });
 
   /* abrir el primer acordeón */
-  if (sheetMap.length) hrToggleAcc(sheetMap[0].key);
 
   g('hr-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -3112,7 +3031,6 @@ function gnBuildAccordion(containerId, d) {
     gnRenderSheet('gn-body-' + key, rows);
   });
 
-  if (sm.length) gnToggleAcc(sm[0].key);
 }
 
 function gnToggleAcc(key) {
@@ -3243,6 +3161,20 @@ function gnCellHtml(v) {
     return '<td class="num">'+s+'</td>';
   }
   return '<td>'+s+'</td>';
+}
+
+/* ── Descargar plantilla productiva HR ── */
+function hrDownloadProductiva() {
+  var prod = HR_VERSIONS.find(function(v){ return v.productiva; });
+  if (!prod) { alert('No hay una versión HR marcada como productiva.'); return; }
+  var wb = XLSX.utils.book_new();
+  var sm = prod.data._sheetMap || [];
+  sm.forEach(function(s) {
+    var rows = prod.data[s.key] || [];
+    var ws = rows.length ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet([[]]);
+    XLSX.utils.book_append_sheet(wb, ws, s.name);
+  });
+  XLSX.writeFile(wb, 'HR_productiva_' + prod.cargado.replace(/[: ]/g, '-') + '.xlsx');
 }
 
 /* ── Inicialización GN ── */
@@ -3424,7 +3356,6 @@ function opBuildAccordion(containerId, d) {
     opRenderSheet('op-body-' + key, rows);
   });
 
-  if (sm.length) opToggleAcc(sm[0].key);
 }
 
 function opToggleAcc(key) {
@@ -3548,6 +3479,34 @@ function opCellHtml(v) {
     return '<td class="num">'+s+'</td>';
   }
   return '<td>'+s+'</td>';
+}
+
+/* ── Descargar plantilla productiva GN ── */
+function gnDownloadProductiva() {
+  var prod = GN_VERSIONS.find(function(v){ return v.productiva; });
+  if (!prod) { alert('No hay una versión GN marcada como productiva.'); return; }
+  var wb = XLSX.utils.book_new();
+  var sm = prod.data._sheetMap || [];
+  sm.forEach(function(s) {
+    var rows = prod.data[s.key] || [];
+    var ws = rows.length ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet([[]]);
+    XLSX.utils.book_append_sheet(wb, ws, s.name);
+  });
+  XLSX.writeFile(wb, 'GN_productiva_' + prod.cargado.replace(/[: ]/g, '-') + '.xlsx');
+}
+
+/* ── Descargar plantilla productiva OP ── */
+function opDownloadProductiva() {
+  var prod = OP_VERSIONS.find(function(v){ return v.productiva; });
+  if (!prod) { alert('No hay una versión OP marcada como productiva.'); return; }
+  var wb = XLSX.utils.book_new();
+  var sm = prod.data._sheetMap || [];
+  sm.forEach(function(s) {
+    var rows = prod.data[s.key] || [];
+    var ws = rows.length ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet([[]]);
+    XLSX.utils.book_append_sheet(wb, ws, s.name);
+  });
+  XLSX.writeFile(wb, 'OP_productiva_' + prod.cargado.replace(/[: ]/g, '-') + '.xlsx');
 }
 
 /* ── Inicialización OP ── */
