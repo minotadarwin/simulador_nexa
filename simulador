@@ -2606,6 +2606,244 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
         </div>
       </div><!-- /cdc-sec-a -->
 
+      <!-- ══ Condiciones de cadena B ══ -->
+      <div class="pcg-section open" id="cdc-sec-b">
+        <div class="pcg-section-header" onclick="pcgToggleSection('cdc-sec-b')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="pcg-section-toggle">▾</span>
+            <div>
+              <div class="pcg-section-header-title">Condiciones de cadena B</div>
+            </div>
+          </div>
+        </div>
+        <div class="pcg-section-body" style="padding:0 0 8px 0">
+
+          <!-- ── OPEX Cadena B ── -->
+          <div class="pcg-section open" id="cdc-b-opex" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-b-opex')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="pcg-section-toggle">▾</span>
+                <div class="pcg-section-header-title">OPEX</div>
+              </div>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+              <div class="card">
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-b-opex-tbl" style="width:100%;table-layout:fixed">
+                    <colgroup id="cdc-b-opex-cols"></colgroup>
+                    <thead id="cdc-b-opex-thead"></thead>
+                    <tbody id="cdc-b-opex-tbody"></tbody>
+                    <tfoot id="cdc-b-opex-tfoot"></tfoot>
+                  </table>
+                </div>
+                <button class="btn btn-sm" style="margin-top:12px" onclick="cdcBOpexAddRow()">+ Agregar fila</button>
+              </div>
+            </div>
+          </div><!-- /cdc-b-opex -->
+
+          <!-- ── Inversiones / CAPEX Cadena B ── -->
+          <div class="pcg-section open" id="cdc-b-inv" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-b-inv')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="pcg-section-toggle">▾</span>
+                <div class="pcg-section-header-title">Inversiones / CAPEX</div>
+              </div>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+              <div class="card">
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-b-inv-tbl" style="width:100%;table-layout:fixed">
+                    <colgroup id="cdc-b-inv-cols"></colgroup>
+                    <thead id="cdc-b-inv-thead"></thead>
+                    <tbody id="cdc-b-inv-tbody"></tbody>
+                    <tfoot id="cdc-b-inv-tfoot"></tfoot>
+                  </table>
+                </div>
+                <button class="btn btn-sm" style="margin-top:12px" onclick="cdcBInvAddRow()">+ Agregar fila</button>
+              </div>
+            </div>
+          </div><!-- /cdc-b-inv -->
+
+        </div>
+      </div><!-- /cdc-sec-b -->
+
+      <!-- ══════════════════════════════════════
+           EQUIPO DE SOPORTE Y MANTENIMIENTO
+           ══════════════════════════════════════ -->
+      <div class="pcg-section open" id="cdc-sec-esm" style="margin-top:16px">
+        <div class="pcg-section-header" onclick="pcgToggleSection('cdc-sec-esm')">
+          <span class="pcg-section-icon">▾</span>
+          <span class="pcg-section-title">Equipo de Soporte y Mantenimiento</span>
+        </div>
+        <div class="pcg-section-body">
+
+          <!-- FTE global -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+            <span style="font-size:13px;font-weight:600;color:var(--ink-2)">FTE</span>
+            <input type="number" id="esm-fte-global" value="5" min="0" step="0.5"
+              style="width:80px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px"
+              oninput="cdcEsmUpdate()">
+          </div>
+
+          <!-- Tabla 1: Equipo S&M -->
+          <div style="margin-bottom:24px">
+            <div class="rn-section-label" style="margin-bottom:8px">Equipo S&amp;M</div>
+            <table class="rn-table" id="esm-equipo-tbl" style="width:100%;table-layout:fixed">
+              <colgroup id="esm-equipo-cols"></colgroup>
+              <thead id="esm-equipo-thead"></thead>
+              <tbody id="esm-equipo-tbody"></tbody>
+              <tfoot id="esm-equipo-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <!-- Tabla 2: Dispositivos -->
+          <div>
+            <div class="rn-section-label" style="margin-bottom:8px">Dispositivos Requeridos para el Equipo</div>
+            <table class="rn-table" id="esm-disp-tbl" style="width:100%;table-layout:fixed">
+              <colgroup id="esm-disp-cols"></colgroup>
+              <thead id="esm-disp-thead"></thead>
+              <tbody id="esm-disp-tbody"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div><!-- /cdc-sec-esm -->
+
+      <!-- ══════════════════════════════════════
+           COSTO VARIABLE
+           ══════════════════════════════════════ -->
+      <div class="pcg-section open" id="cdc-sec-cvar" style="margin-top:16px">
+        <div class="pcg-section-header" onclick="pcgToggleSection('cdc-sec-cvar')">
+          <span class="pcg-section-icon">▾</span>
+          <span class="pcg-section-title">Costo Variable</span>
+        </div>
+        <div class="pcg-section-body">
+
+          <!-- ── Tarifas por canal ── -->
+          <div class="pcg-section open" id="cdc-cvar-tarifas" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-cvar-tarifas')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <span class="pcg-section-icon">▾</span>
+              <span style="font-size:13px;font-weight:600">Tarifas por canal</span>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+
+              <!-- Inbound -->
+              <div style="margin-bottom:16px">
+                <div class="rn-section-label" style="margin-bottom:8px">Inbound</div>
+                <table class="rn-table" style="width:100%;table-layout:fixed">
+                  <colgroup><col><col style="width:160px"><col style="width:200px"></colgroup>
+                  <thead>
+                    <tr>
+                      <th style="padding:6px 10px">Canal</th>
+                      <th style="text-align:right;padding:6px 10px">Tarifa por canal — Input que viene de TI</th>
+                      <th style="padding:6px 10px"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4500" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px;font-size:11px;color:var(--ink-3)">estandarizada/tarifa por rango</td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="0" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="0" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="5000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="9000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="9000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px;font-size:11px;color:var(--ink-3)">estandarizada</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Outbound -->
+              <div>
+                <div class="rn-section-label" style="margin-bottom:8px">Outbound</div>
+                <table class="rn-table" style="width:100%;table-layout:fixed">
+                  <colgroup><col><col style="width:160px"><col style="width:200px"></colgroup>
+                  <thead>
+                    <tr>
+                      <th style="padding:6px 10px">Canal</th>
+                      <th style="text-align:right;padding:6px 10px">Tarifa por canal</th>
+                      <th style="padding:6px 10px;font-size:10px;font-style:italic">*Cuánto incluir de margen</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4500" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="6000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="800" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="5000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="9000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Fuerza de ventas</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="3000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="3000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px;font-size:11px;color:var(--ink-3)">voz/telefonía</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ── Tasa de Escalamiento ── -->
+          <div class="pcg-section open" id="cdc-cvar-tesc" style="border:1px solid var(--border);border-radius:var(--radius)">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-cvar-tesc')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <span class="pcg-section-icon">▾</span>
+              <span style="font-size:13px;font-weight:600">Tasa de Escalamiento</span>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+
+              <!-- Inbound -->
+              <div style="margin-bottom:20px">
+                <div class="rn-section-label" style="margin-bottom:8px">Inbound</div>
+                <table class="rn-table" style="width:100%;table-layout:fixed">
+                  <colgroup><col><col style="width:140px"><col style="width:170px"><col style="width:160px"></colgroup>
+                  <thead>
+                    <tr>
+                      <th style="padding:6px 10px">Canal</th>
+                      <th style="text-align:center;padding:6px 10px">Tasa de Escalamiento</th>
+                      <th style="padding:6px 10px;font-weight:600">CTS — Tarifa escalamiento</th>
+                      <th style="padding:6px 10px">Se requiere input manual</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="1000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="50" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Outbound -->
+              <div>
+                <div class="rn-section-label" style="margin-bottom:8px">Outbound</div>
+                <table class="rn-table" style="width:100%;table-layout:fixed">
+                  <colgroup><col><col style="width:140px"><col style="width:170px"><col style="width:160px"></colgroup>
+                  <thead>
+                    <tr>
+                      <th style="padding:6px 10px">Canal</th>
+                      <th style="text-align:center;padding:6px 10px">Tasa de Escalamiento</th>
+                      <th style="padding:6px 10px;font-weight:600">CTS — Tarifa escalamiento</th>
+                      <th style="padding:6px 10px">Se requiere input manual</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Fuerza de ventas</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                    <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:52px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /cdc-sec-cvar -->
+
     </div><!-- /panel-cdc -->
 
     <!-- ══════════════════════════════════════
@@ -2804,6 +3042,91 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
         </div>
       </div>
 
+      <!-- Tasa de Escalamiento -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Tasa de Escalamiento</div>
+        <div style="display:flex;flex-direction:column;gap:20px">
+
+          <!-- Fila Inbound -->
+          <div style="display:grid;grid-template-columns:1fr 460px;gap:28px;align-items:start">
+            <table class="rn-table" style="width:100%;table-layout:fixed">
+              <colgroup><col><col style="width:160px"></colgroup>
+              <thead>
+                <tr>
+                  <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Inbound</th>
+                  <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff;text-align:center">Tasa de Escalamiento</th>
+                </tr>
+              </thead>
+              <tbody id="tesc-inbound-tbody">
+                <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px" oninput="tescCalcInbound()"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+              </tbody>
+            </table>
+
+            <!-- CTS Inbound -->
+            <table class="rn-table" style="width:100%;table-layout:fixed">
+              <colgroup><col style="width:160px"><col><col style="width:120px"></colgroup>
+              <tbody>
+                <tr>
+                  <td style="padding:6px 10px;font-size:12px;font-weight:600;background:var(--surface-2)">CTS &mdash; Tarifa escalamiento</td>
+                  <td style="padding:6px 10px;font-size:12px;color:var(--ink-3);background:var(--surface-2)">Se requiere input manual</td>
+                  <td style="padding:6px 10px;text-align:right;background:var(--surface-2)">
+                    <span id="tesc-cts-inbound" style="font-family:var(--mono);font-size:12px;color:var(--ink-4)">—</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Fila Outbound -->
+          <div style="display:grid;grid-template-columns:1fr 460px;gap:28px;align-items:start">
+            <table class="rn-table" style="width:100%;table-layout:fixed">
+              <colgroup><col><col style="width:160px"></colgroup>
+              <thead>
+                <tr>
+                  <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Outbound</th>
+                  <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff;text-align:center">Tasa de Escalamiento</th>
+                </tr>
+              </thead>
+              <tbody id="tesc-outbound-tbody">
+                <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Fuerza de ventas</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="0" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+                <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="10" min="0" max="100" step="0.1" style="width:55px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td></tr>
+              </tbody>
+            </table>
+
+            <!-- CTS Outbound -->
+            <table class="rn-table" style="width:100%;table-layout:fixed">
+              <colgroup><col style="width:160px"><col><col style="width:120px"></colgroup>
+              <tbody>
+                <tr>
+                  <td style="padding:6px 10px;font-size:12px;font-weight:600;background:var(--surface-2)">CTS &mdash; Tarifa escalamiento</td>
+                  <td style="padding:6px 10px;font-size:12px;color:var(--ink-3);background:var(--surface-2)">Se requiere input manual</td>
+                  <td style="padding:6px 10px;background:var(--surface-2)">
+                    <div class="input-with-unit" style="justify-content:flex-end">
+                      <span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span>
+                      <input type="number" id="tesc-cts-outbound-inp" value="5000" min="0"
+                        style="width:100%;text-align:right;padding-left:18px;font-size:12px">
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div><!-- /tasa-escalamiento -->
+
       <div class="nav-row">
         <button class="btn btn-secondary" onclick="goStep(1)">&larr; Atr&aacute;s</button>
         <button class="btn btn-primary" onclick="goStep(3)">Siguiente &rarr;</button>
@@ -2930,6 +3253,107 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
           </div>
         </div>
       </div>
+
+      <!-- ══ COSTO VARIABLE ══ -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">Costo Variable</div>
+
+        <!-- Tarifas por canal -->
+        <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">Tarifas por canal</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
+
+          <!-- Tarifas Inbound -->
+          <table class="rn-table" style="width:100%;table-layout:fixed">
+            <colgroup><col><col style="width:140px"><col style="width:180px"></colgroup>
+            <thead>
+              <tr>
+                <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Inbound</th>
+                <th style="text-align:right;padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Tarifa por canal — Input que viene de TI</th>
+                <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4500" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px;font-size:11px;color:var(--ink-3)">estandarizada/tarifa por rango</td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="0" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="0" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="5000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="9000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="9000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px;font-size:11px;color:var(--ink-3)">estandarizada</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Tarifas Outbound -->
+          <table class="rn-table" style="width:100%;table-layout:fixed">
+            <colgroup><col><col style="width:140px"><col style="width:200px"></colgroup>
+            <thead>
+              <tr>
+                <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Outbound</th>
+                <th style="text-align:right;padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Tarifa por canal</th>
+                <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff;font-size:10px;font-style:italic">*Cuánto incluir de margen</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4500" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="6000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="800" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="5000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="9000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Fuerza de ventas</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="4000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="3000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px"></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px;background:#dce6f1"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="3000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td><td style="padding:4px 8px;font-size:11px;color:var(--ink-3)">voz/telefonía</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tasa de Escalamiento -->
+        <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em">Tasa de Escalamiento</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+          <!-- Tasa Inbound -->
+          <table class="rn-table" style="width:100%;table-layout:fixed">
+            <colgroup><col><col style="width:100px"><col style="width:160px"></colgroup>
+            <thead>
+              <tr>
+                <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Inbound</th>
+                <th style="text-align:center;padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Tasa de Escalamiento</th>
+                <th style="text-align:right;padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff;font-size:10px">CTS — Tarifa escalamiento<br><span style="font-weight:400;opacity:.8">Se requiere input manual</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="1000" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="50" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="5" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+            </tbody>
+          </table>
+
+          <!-- Tasa Outbound -->
+          <table class="rn-table" style="width:100%;table-layout:fixed">
+            <colgroup><col><col style="width:100px"><col style="width:160px"></colgroup>
+            <thead>
+              <tr>
+                <th style="padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Outbound</th>
+                <th style="text-align:center;padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff">Tasa de Escalamiento</th>
+                <th style="text-align:right;padding:6px 10px;background:var(--surface-3,#1e1e2e);color:#fff;font-size:10px">CTS — Tarifa escalamiento<br><span style="font-weight:400;opacity:.8">Se requiere input manual</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:4px 10px;font-size:12px">WhatsApp</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Mensajes</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">Correo</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">WebChat</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">IVR</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Fuerza de ventas</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr><td style="padding:4px 10px;font-size:12px">Otros</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+              <tr style="background:var(--surface-2)"><td style="padding:4px 10px;font-size:12px">Voz</td><td style="padding:4px 8px"><div style="display:flex;align-items:center;justify-content:flex-end;gap:3px"><input type="number" value="3" min="0" max="100" step="0.1" style="width:50px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:2px 4px"><span style="font-size:12px;color:var(--ink-3)">%</span></div></td><td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span><input type="number" value="" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div><!-- /costo-variable -->
 
       <div class="nav-row">
         <button class="btn btn-secondary" onclick="goStep(2)">&larr; Atr&aacute;s</button>
@@ -3843,8 +4267,11 @@ function cdcRefresh() {
   try { cdcInitPerfiles(); } catch(e) { console.error('cdcInitPerfiles error:', e); }
   try { cdcFillRatios();   } catch(e) { console.error('cdcFillRatios error:', e); }
   try { cdcCapRefresh();   } catch(e) { console.error('cdcCapRefresh error:', e); }
-  try { cdcOpexRefresh();  } catch(e) { console.error('cdcOpexRefresh error:', e); }
-  try { cdcInvRefresh();   } catch(e) { console.error('cdcInvRefresh error:', e); }
+  try { cdcOpexRefresh();   } catch(e) { console.error('cdcOpexRefresh error:', e); }
+  try { cdcInvRefresh();    } catch(e) { console.error('cdcInvRefresh error:', e); }
+  try { cdcBOpexRefresh();  } catch(e) { console.error('cdcBOpexRefresh error:', e); }
+  try { cdcBInvRefresh();   } catch(e) { console.error('cdcBInvRefresh error:', e); }
+  try { cdcEsmRefresh();    } catch(e) { console.error('cdcEsmRefresh error:', e); }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -4015,7 +4442,7 @@ function cdcOpexBuild(dataArr) {
   }).join('');
   thead.innerHTML = '<tr>'
     + '<th style="padding:6px 8px">Concepto</th>'
-    + '<th style="text-align:right;padding:6px 8px">Costo</th>'
+    + '<th style="padding:6px 8px">Costo</th>'
     + '<th style="text-align:center;padding:6px 8px">¿Costo total?</th>'
     + thP + '<th></th></tr>';
 
@@ -4073,10 +4500,15 @@ function cdcGetGNSheet(sheetName) {
   var prod = (typeof GN_VERSIONS !== 'undefined') && GN_VERSIONS.find(function(v){ return v.productiva; });
   if (!prod) return null;
   var sm = prod.data._sheetMap || [];
-  var norm = sheetName.toLowerCase().replace(/[\s\-_]/g,'');
-  var entry = sm.find(function(s){
-    var n = (s.name || s.key || '').toLowerCase().replace(/[\s\-_]/g,'');
-    return n.indexOf(norm) !== -1;
+  /* Normalize the same way keys are stored: strip everything except a-z and 0-9 */
+  var norm = sheetName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  /* 1st pass: exact key match (most reliable) */
+  var entry = sm.find(function(s){ return (s.key || '') === norm; });
+  /* 2nd pass: key or name contains norm as substring */
+  if (!entry) entry = sm.find(function(s){
+    var k = (s.key  || '').toLowerCase();
+    var n = (s.name || s.key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return k.indexOf(norm) !== -1 || n.indexOf(norm) !== -1;
   });
   return entry ? (prod.data[entry.key] || null) : null;
 }
@@ -4191,6 +4623,490 @@ function cdcInvAddRow(group) {
 
 function cdcInvRemoveRow(btn) {
   btn.closest('tr').remove();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONDICIONES DE CADENA B — OPEX
+   ═══════════════════════════════════════════════════════ */
+
+var CDC_B_RUBROS = [
+  'Plataformas y licencias',
+  'Infraestructura y cloud',
+  'Consumo variable (metering)',
+  'Implementacion e integracion',
+  'Soporte y gestion del servicio (Run)',
+  'Seguridad y cumplimiento',
+  'Human in the Loop (HITL)',
+  'Otros'
+];
+var CDC_B_TIPO_COBRO = []; /* sin fallback: se toma 100% de GN TIPOCOBRO */
+var CDC_B_TIPO_GASTO = ['Fijo', 'Variable'];
+
+/* Lee opciones desde una hoja GN — devuelve array de strings únicos de la primera columna */
+function cdcBGetGNOpts(sheetName, fallback) {
+  var sheet = cdcGetGNSheet(sheetName);
+  if (!sheet || !sheet.length) return fallback;
+  var col = Object.keys(sheet[0])[0];
+  var seen = {}, out = [];
+  sheet.forEach(function(r) {
+    var v = String(r[col] || '').trim();
+    if (v && !seen[v]) { seen[v] = true; out.push(v); }
+  });
+  return out.length ? out : fallback;
+}
+
+/* Lee una columna del GN-LV sheet usando pcgLVCol si está disponible */
+function cdcBGetFromLV(colName, fallback) {
+  if (typeof pcgGetGNLV === 'function' && typeof pcgLVCol === 'function') {
+    var rows = pcgGetGNLV();
+    if (rows && rows.length) {
+      /* Buscar columna cuyo nombre (normalizado) coincida */
+      var norm = colName.toLowerCase().replace(/[^a-z0-9]/g, '');
+      var cols = Object.keys(rows[0]);
+      var col = cols.find(function(c) {
+        return c.toLowerCase().replace(/[^a-z0-9]/g, '') === norm;
+      });
+      if (col) {
+        var vals = pcgLVCol(rows, col);
+        if (vals && vals.length) return vals;
+      }
+    }
+  }
+  return null;
+}
+
+function cdcBGetTipoCobro() {
+  return cdcBGetFromLV('TipoCobro', null)
+      || cdcBGetFromLV('tipocobro', null)
+      || cdcBGetGNOpts('tipocobro', CDC_B_TIPO_COBRO);
+}
+function cdcBGetRubros() {
+  return cdcBGetFromLV('Rubro', null)
+      || cdcBGetFromLV('rubro', null)
+      || cdcBGetGNOpts('rubro', CDC_B_RUBROS);
+}
+/* Reutiliza modalidades y canales ya definidos */
+
+var CDC_B_OPEX_DATA = [
+  { rubro:'Consumo variable (metering)', modalidad:'Inbound', canal:'WhatsApp', producto:'Token IA',           tipoCobro:'Unitario', tipoGasto:'Fijo', valor:3075,        cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Token IA',           tipoCobro:'Unitario', tipoGasto:'Fijo', valor:196945,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'WhatsApp minuto',    tipoCobro:'Unitario', tipoGasto:'Fijo', valor:28700,       cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'WhatsApp minuto',    tipoCobro:'Unitario', tipoGasto:'Fijo', valor:456125,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'WhatsApp minuto',    tipoCobro:'Unitario', tipoGasto:'Fijo', valor:61500,       cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'WhatsApp minuto',    tipoCobro:'Unitario', tipoGasto:'Fijo', valor:18,          cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'WhatsApp minuto',    tipoCobro:'Unitario', tipoGasto:'Fijo', valor:6,           cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Llamada gestionada', tipoCobro:'Unitario', tipoGasto:'Fijo', valor:3.47,        cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Llamada gestionada', tipoCobro:'Unitario', tipoGasto:'Fijo', valor:196945,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Llamada gestionada', tipoCobro:'Unitario', tipoGasto:'Fijo', valor:196945,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Llamada gestionada', tipoCobro:'Unitario', tipoGasto:'Fijo', valor:61,          cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Llamada gestionada', tipoCobro:'Unitario', tipoGasto:'Fijo', valor:316,         cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Llamada gestionada', tipoCobro:'Unitario', tipoGasto:'Fijo', valor:180,         cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Token IA',           tipoCobro:'Unitario', tipoGasto:'Fijo', valor:487900,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'Token IA',           tipoCobro:'Unitario', tipoGasto:'Fijo', valor:18000,       cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:295,         cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:200900,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:10209,       cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:133013,      cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:180,         cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:295,         cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:13260000,    cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:33200000,    cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:10221200,    cantidad:3 },
+  { rubro:'',                            modalidad:'Inbound', canal:'WhatsApp', producto:'',                   tipoCobro:'Unitario', tipoGasto:'Fijo', valor:140000,      cantidad:3 }
+];
+
+function cdcBOpexSelectOpts(list, selected) {
+  return '<option value=""></option>' + list.map(function(o){
+    return '<option' + (o === selected ? ' selected' : '') + '>' + o + '</option>';
+  }).join('');
+}
+
+function cdcBOpexFmt(n) {
+  return '$ ' + (parseFloat(n)||0).toLocaleString('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function cdcBOpexReadState() {
+  return Array.from(document.querySelectorAll('#cdc-b-opex-tbody tr')).map(function(r) {
+    var sels = r.querySelectorAll('select');
+    var inps = r.querySelectorAll('input');
+    return {
+      rubro:     sels[0] ? sels[0].value : '',
+      modalidad: sels[1] ? sels[1].value : '',
+      canal:     sels[2] ? sels[2].value : '',
+      tipoCobro: sels[3] ? sels[3].value : '',
+      tipoGasto: sels[4] ? sels[4].value : '',
+      producto:  inps[0] ? inps[0].value : '',
+      valor:     parseFloat(inps[1] ? inps[1].value : 0) || 0,
+      cantidad:  parseFloat(inps[2] ? inps[2].value : 0) || 0
+    };
+  });
+}
+
+function cdcBOpexBuild(dataArr) {
+  var cols = g('cdc-b-opex-cols');
+  var thead = g('cdc-b-opex-thead');
+  var tbody = g('cdc-b-opex-tbody');
+  var tfoot = g('cdc-b-opex-tfoot');
+  if (!thead || !tbody) return;
+
+  if (cols) cols.innerHTML =
+    '<col style="width:170px"><col style="width:100px"><col style="width:100px">'
+    + '<col><col style="width:100px"><col style="width:90px">'
+    + '<col style="width:140px"><col style="width:80px"><col style="width:140px"><col style="width:38px">';
+
+  thead.innerHTML = '<tr>'
+    + '<th style="padding:6px 8px">Rubro</th>'
+    + '<th style="padding:6px 8px">Modalidad</th>'
+    + '<th style="padding:6px 8px">Canal</th>'
+    + '<th style="padding:6px 8px">Producto</th>'
+    + '<th style="padding:6px 8px">Tipo de Cobro</th>'
+    + '<th style="padding:6px 8px">Tipo de Gasto</th>'
+    + '<th style="text-align:right;padding:6px 8px">Valor</th>'
+    + '<th style="text-align:center;padding:6px 8px">Cantidad</th>'
+    + '<th style="text-align:right;padding:6px 8px">Valor Total</th>'
+    + '<th></th></tr>';
+
+  var totalGeneral = 0;
+  tbody.innerHTML = dataArr.map(function(row, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    var total = (row.valor || 0) * (row.cantidad || 0);
+    totalGeneral += total;
+    var SEL = 'style="width:100%;font-size:12px;border:1px solid var(--border);border-radius:4px;padding:3px 4px;background:var(--surface-1)"';
+    var INP_TXT = 'style="width:100%;font-size:12px"';
+    var INP_NUM = 'style="width:100%;text-align:right;font-size:12px"';
+    return '<tr style="' + bg + '">'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(cdcBGetRubros(), row.rubro) + '</select></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(CDC_MODALIDADES, row.modalidad) + '</select></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(CDC_CANALES_OPT, row.canal) + '</select></td>'
+      + '<td style="padding:3px 6px"><input type="text" value="' + row.producto.replace(/"/g,'&quot;') + '" ' + INP_TXT + '></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(cdcBGetTipoCobro(), row.tipoCobro) + '</select></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(CDC_B_TIPO_GASTO, row.tipoGasto) + '</select></td>'
+      + '<td style="padding:3px 6px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span>'
+        + '<input type="number" class="b-opex-valor" value="' + row.valor + '" min="0" ' + INP_NUM.replace('right','right;padding-left:18px') + ' oninput="cdcBOpexUpdateTotal(this)"></div></td>'
+      + '<td style="padding:3px 6px;text-align:center"><input type="number" class="b-opex-cant" value="' + row.cantidad + '" min="0" style="width:100%;text-align:center;font-size:12px" oninput="cdcBOpexUpdateTotal(this)"></td>'
+      + '<td style="padding:3px 6px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap" class="b-opex-total">'
+        + (total ? cdcBOpexFmt(total) : '<span style="color:var(--ink-4)">—</span>') + '</td>'
+      + '<td style="text-align:center;padding:3px 4px"><button style="background:none;border:none;color:var(--ink-4);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px" onmouseover="this.style.color=\'#B91C1C\'" onmouseout="this.style.color=\'var(--ink-4)\'" onclick="this.closest(\'tr\').remove();cdcBOpexUpdateGrandTotal()">✕</button></td>'
+      + '</tr>';
+  }).join('');
+
+  cdcBOpexSetGrandTotal(totalGeneral);
+}
+
+function cdcBOpexUpdateTotal(inp) {
+  var row = inp.closest('tr');
+  var val  = parseFloat((row.querySelector('.b-opex-valor')||{value:'0'}).value) || 0;
+  var cant = parseFloat((row.querySelector('.b-opex-cant') ||{value:'0'}).value) || 0;
+  var cell = row.querySelector('.b-opex-total');
+  var total = val * cant;
+  if (cell) cell.innerHTML = total ? cdcBOpexFmt(total) : '<span style="color:var(--ink-4)">—</span>';
+  cdcBOpexUpdateGrandTotal();
+}
+
+function cdcBOpexUpdateGrandTotal() {
+  var total = 0;
+  document.querySelectorAll('#cdc-b-opex-tbody tr').forEach(function(r) {
+    var val  = parseFloat((r.querySelector('.b-opex-valor')||{value:'0'}).value) || 0;
+    var cant = parseFloat((r.querySelector('.b-opex-cant') ||{value:'0'}).value) || 0;
+    total += val * cant;
+  });
+  cdcBOpexSetGrandTotal(total);
+}
+
+function cdcBOpexSetGrandTotal(total) {
+  var tfoot = g('cdc-b-opex-tfoot');
+  if (!tfoot) return;
+  tfoot.innerHTML = '<tr style="background:var(--surface-2);font-weight:600">'
+    + '<td colspan="8" style="padding:6px 8px;font-size:12px;text-align:right;color:var(--ink-2)">Total</td>'
+    + '<td style="padding:6px 8px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap">' + cdcBOpexFmt(total) + '</td>'
+    + '<td></td></tr>';
+}
+
+function cdcBOpexRefresh() {
+  var hasRows = document.querySelectorAll('#cdc-b-opex-tbody tr').length > 0;
+  cdcBOpexBuild(hasRows ? cdcBOpexReadState() : []);
+}
+
+function cdcBOpexAddRow() {
+  var state = cdcBOpexReadState();
+  state.push({ rubro:'', modalidad:'', canal:'', producto:'', tipoCobro:'', tipoGasto:'', valor:0, cantidad:0 });
+  cdcBOpexBuild(state);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONDICIONES DE CADENA B — INVERSIONES / CAPEX
+   ═══════════════════════════════════════════════════════ */
+
+function cdcBInvReadState() {
+  return Array.from(document.querySelectorAll('#cdc-b-inv-tbody tr')).map(function(r) {
+    var sels = r.querySelectorAll('select');
+    var inps = r.querySelectorAll('input');
+    return {
+      rubro:     sels[0] ? sels[0].value : '',
+      modalidad: sels[1] ? sels[1].value : '',
+      canal:     sels[2] ? sels[2].value : '',
+      tipoCobro: sels[3] ? sels[3].value : '',
+      valor:     parseFloat(inps[0] ? inps[0].value : 0) || 0,
+      cantidad:  parseFloat(inps[1] ? inps[1].value : 0) || 0,
+      meses:     parseFloat(inps[2] ? inps[2].value : 1) || 1
+    };
+  });
+}
+
+function cdcBInvBuild(dataArr) {
+  var cols  = g('cdc-b-inv-cols');
+  var thead = g('cdc-b-inv-thead');
+  var tbody = g('cdc-b-inv-tbody');
+  var tfoot = g('cdc-b-inv-tfoot');
+  if (!thead || !tbody) return;
+
+  if (cols) cols.innerHTML =
+    '<col style="width:170px"><col style="width:100px"><col style="width:100px">'
+    + '<col style="width:110px"><col style="width:130px"><col style="width:72px">'
+    + '<col style="width:110px"><col style="width:130px"><col style="width:130px"><col style="width:38px">';
+
+  thead.innerHTML = '<tr>'
+    + '<th style="padding:6px 8px">Rubro</th>'
+    + '<th style="padding:6px 8px">Modalidad</th>'
+    + '<th style="padding:6px 8px">Canal</th>'
+    + '<th style="padding:6px 8px">Tipo de Cobro</th>'
+    + '<th style="text-align:right;padding:6px 8px">Valor</th>'
+    + '<th style="text-align:center;padding:6px 8px">Cantidad</th>'
+    + '<th style="text-align:center;padding:6px 8px">Meses a diferir</th>'
+    + '<th style="text-align:right;padding:6px 8px">Valor Total</th>'
+    + '<th style="text-align:right;padding:6px 8px">Valor mensual</th>'
+    + '<th></th></tr>';
+
+  var grandTotal = 0;
+  var SEL = 'style="width:100%;font-size:12px;border:1px solid var(--border);border-radius:4px;padding:3px 4px;background:var(--surface-1)"';
+
+  tbody.innerHTML = dataArr.map(function(row, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    var total   = (row.valor || 0) * (row.cantidad || 0);
+    var mensual = (row.meses > 0) ? total / row.meses : 0;
+    grandTotal += total;
+    var fmtTotal   = total   ? cdcBOpexFmt(total)   : '<span style="color:var(--ink-4)">—</span>';
+    var fmtMensual = mensual ? cdcBOpexFmt(mensual) : '<span style="color:var(--ink-4)">—</span>';
+    return '<tr style="' + bg + '">'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(cdcBGetRubros(),    row.rubro)     + '</select></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(CDC_MODALIDADES,    row.modalidad) + '</select></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(CDC_CANALES_OPT,    row.canal)     + '</select></td>'
+      + '<td style="padding:3px 6px"><select ' + SEL + '>' + cdcBOpexSelectOpts(cdcBGetTipoCobro(), row.tipoCobro) + '</select></td>'
+      + '<td style="padding:3px 6px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span>'
+        + '<input type="number" class="b-inv-valor" value="' + row.valor + '" min="0" style="width:100%;text-align:right;padding-left:18px;font-size:12px" oninput="cdcBInvUpdateRow(this)"></div></td>'
+      + '<td style="padding:3px 6px;text-align:center"><input type="number" class="b-inv-cant" value="' + row.cantidad + '" min="0" style="width:100%;text-align:center;font-size:12px" oninput="cdcBInvUpdateRow(this)"></td>'
+      + '<td style="padding:3px 6px;text-align:center"><input type="number" class="b-inv-meses" value="' + row.meses + '" min="1" style="width:100%;text-align:center;font-size:12px" oninput="cdcBInvUpdateRow(this)"></td>'
+      + '<td style="padding:3px 6px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap" class="b-inv-total">' + fmtTotal + '</td>'
+      + '<td style="padding:3px 6px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap" class="b-inv-mensual">' + fmtMensual + '</td>'
+      + '<td style="text-align:center;padding:3px 4px"><button style="background:none;border:none;color:var(--ink-4);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px" onmouseover="this.style.color=\'#B91C1C\'" onmouseout="this.style.color=\'var(--ink-4)\'" onclick="this.closest(\'tr\').remove();cdcBInvUpdateGrandTotal()">✕</button></td>'
+      + '</tr>';
+  }).join('');
+
+  cdcBInvSetGrandTotal(grandTotal);
+}
+
+function cdcBInvUpdateRow(inp) {
+  var row     = inp.closest('tr');
+  var valor   = parseFloat((row.querySelector('.b-inv-valor') ||{value:'0'}).value) || 0;
+  var cant    = parseFloat((row.querySelector('.b-inv-cant')  ||{value:'0'}).value) || 0;
+  var meses   = parseFloat((row.querySelector('.b-inv-meses') ||{value:'1'}).value) || 1;
+  var total   = valor * cant;
+  var mensual = meses > 0 ? total / meses : 0;
+  var tc = row.querySelector('.b-inv-total');
+  var tm = row.querySelector('.b-inv-mensual');
+  if (tc) tc.innerHTML = total   ? cdcBOpexFmt(total)   : '<span style="color:var(--ink-4)">—</span>';
+  if (tm) tm.innerHTML = mensual ? cdcBOpexFmt(mensual) : '<span style="color:var(--ink-4)">—</span>';
+  cdcBInvUpdateGrandTotal();
+}
+
+function cdcBInvUpdateGrandTotal() {
+  var total = 0;
+  document.querySelectorAll('#cdc-b-inv-tbody tr').forEach(function(r) {
+    var v = parseFloat((r.querySelector('.b-inv-valor')||{value:'0'}).value) || 0;
+    var c = parseFloat((r.querySelector('.b-inv-cant') ||{value:'0'}).value) || 0;
+    total += v * c;
+  });
+  cdcBInvSetGrandTotal(total);
+}
+
+function cdcBInvSetGrandTotal(total) {
+  var tfoot = g('cdc-b-inv-tfoot');
+  if (!tfoot) return;
+  tfoot.innerHTML = '<tr style="background:var(--surface-2);font-weight:600">'
+    + '<td colspan="7" style="padding:6px 8px;font-size:12px;text-align:right;color:var(--ink-2)">Total</td>'
+    + '<td style="padding:6px 8px;text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap">' + cdcBOpexFmt(total) + '</td>'
+    + '<td></td><td></td></tr>';
+}
+
+function cdcBInvRefresh() {
+  var hasRows = document.querySelectorAll('#cdc-b-inv-tbody tr').length > 0;
+  cdcBInvBuild(hasRows ? cdcBInvReadState() : []);
+}
+
+function cdcBInvAddRow() {
+  var state = cdcBInvReadState();
+  state.push({ rubro:'', modalidad:'', canal:'', tipoCobro:'', valor:0, cantidad:0, meses:1 });
+  cdcBInvBuild(state);
+}
+
+/* ═══════════════════════════════════════════════════════
+   EQUIPO DE SOPORTE Y MANTENIMIENTO
+   ═══════════════════════════════════════════════════════ */
+var ESM_EQUIPO_DATA = [
+  { nombre: 'Service Owner',                  activado: true,  dedicacion: 5  },
+  { nombre: 'Platform Admin',                 activado: true,  dedicacion: 10 },
+  { nombre: 'L1 / L2 Support',               activado: true,  dedicacion: 10 },
+  { nombre: 'RPA Supervisor / Bot Controller',activado: true,  dedicacion: 10 },
+  { nombre: 'DevOps / SRE',                   activado: true,  dedicacion: 10 },
+  { nombre: 'MLOps / AIOps',                  activado: false, dedicacion: 10 },
+  { nombre: 'Data Steward / Data Quality',    activado: false, dedicacion: 10 },
+  { nombre: 'Conversation Analyst',           activado: false, dedicacion: 10 },
+  { nombre: 'Content / Knowledge Manager',    activado: false, dedicacion: 10 },
+  { nombre: 'QA Monitoring / Compliance QA',  activado: false, dedicacion: 10 },
+  { nombre: 'Human Reviewers (HITL)',          activado: false, dedicacion: 10 },
+  { nombre: 'Security / Privacy / Compliance',activado: false, dedicacion: 10 }
+];
+
+var ESM_DISP_DATA = [
+  { desc: 'Dispositivo Principal',                    precio: 1000000, cantTotal: 12 },
+  { desc: 'Monitores periféricos',                    precio: 2000,    cantTotal: 10 },
+  { desc: 'Headset/audio',                            precio: 300000,  cantTotal: 11 },
+  { desc: 'Dispositivo móvil',                        precio: 100000,  cantTotal: 7  },
+  { desc: 'Mantenimiento/Reemplazo de hardware',      precio: 0,       cantTotal: 0  }
+];
+
+function cdcEsmGetFte() {
+  var inp = document.getElementById('esm-fte-global');
+  return inp ? (parseFloat(inp.value) || 0) : 0;
+}
+
+function cdcEsmCalcSumFte(fte) {
+  var total = 0;
+  document.querySelectorAll('#esm-equipo-tbody tr').forEach(function(r) {
+    var ded = parseFloat((r.querySelector('.esm-ded-inp')||{value:'0'}).value) || 0;
+    total += fte * ded / 100;
+  });
+  return total;
+}
+
+function cdcEsmReadEquipoState() {
+  return Array.from(document.querySelectorAll('#esm-equipo-tbody tr')).map(function(r) {
+    return {
+      nombre:    r.querySelector('.esm-nombre').textContent,
+      activado:  r.querySelector('.esm-act-chk').checked,
+      dedicacion: parseFloat((r.querySelector('.esm-ded-inp')||{value:'0'}).value) || 0
+    };
+  });
+}
+
+function cdcEsmReadDispState() {
+  return Array.from(document.querySelectorAll('#esm-disp-tbody tr')).map(function(r) {
+    var inps = r.querySelectorAll('input');
+    return {
+      desc:     r.querySelector('.esm-disp-desc').textContent,
+      precio:   parseFloat((inps[0]||{value:'0'}).value) || 0,
+      cantTotal:parseFloat((inps[1]||{value:'0'}).value) || 0
+    };
+  });
+}
+
+function cdcEsmBuildEquipo(fte, dataArr) {
+  var cols  = g('esm-equipo-cols');
+  var thead = g('esm-equipo-thead');
+  var tbody = g('esm-equipo-tbody');
+  var tfoot = g('esm-equipo-tfoot');
+  if (!thead || !tbody) return;
+
+  if (cols) cols.innerHTML = '<col><col style="width:80px"><col style="width:190px"><col style="width:80px">';
+
+  thead.innerHTML = '<tr>'
+    + '<th style="padding:6px 8px">Equipo S&amp;M</th>'
+    + '<th style="text-align:center;padding:6px 8px">Activado</th>'
+    + '<th style="text-align:center;padding:6px 8px">Dedicación — Input de Tecnología</th>'
+    + '<th style="text-align:right;padding:6px 8px">FTE</th>'
+    + '</tr>';
+
+  var totalFte = 0;
+  tbody.innerHTML = dataArr.map(function(row, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    var rowFte = fte * row.dedicacion / 100;
+    totalFte += rowFte;
+    return '<tr style="' + bg + '">'
+      + '<td style="padding:4px 8px;font-size:12px" class="esm-nombre">' + row.nombre + '</td>'
+      + '<td style="text-align:center;padding:4px 8px">'
+        + '<input type="checkbox" class="esm-act-chk"' + (row.activado ? ' checked' : '') + ' onchange="cdcEsmUpdate()">'
+        + '</td>'
+      + '<td style="text-align:center;padding:4px 8px">'
+        + '<div style="display:inline-flex;align-items:center;gap:4px">'
+        + '<input type="number" class="esm-ded-inp" value="' + row.dedicacion + '" min="0" max="100"'
+        + ' style="width:60px;text-align:right;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);padding:3px 6px"'
+        + ' oninput="cdcEsmUpdate()"><span style="font-size:12px;color:var(--ink-3)">%</span></div>'
+        + '</td>'
+      + '<td style="text-align:right;padding:4px 8px;font-family:var(--mono);font-size:12px" class="esm-fte-val">' + rowFte.toFixed(2) + '</td>'
+      + '</tr>';
+  }).join('');
+
+  if (tfoot) tfoot.innerHTML = '<tr style="background:var(--surface-2);font-weight:600">'
+    + '<td colspan="3" style="padding:6px 8px;font-size:12px;text-align:right;color:var(--ink-2)">Total FTE</td>'
+    + '<td style="padding:6px 8px;text-align:right;font-family:var(--mono);font-size:12px" id="esm-equipo-total">' + totalFte.toFixed(2) + '</td>'
+    + '</tr>';
+}
+
+function cdcEsmBuildDisp(sumFte, dataArr) {
+  var cols  = g('esm-disp-cols');
+  var thead = g('esm-disp-thead');
+  var tbody = g('esm-disp-tbody');
+  if (!thead || !tbody) return;
+
+  if (cols) cols.innerHTML = '<col><col style="width:150px"><col style="width:120px"><col style="width:195px">';
+
+  thead.innerHTML = '<tr>'
+    + '<th style="padding:6px 8px">Descripción</th>'
+    + '<th style="text-align:right;padding:6px 8px">Precio</th>'
+    + '<th style="text-align:center;padding:6px 8px">Cantidad total</th>'
+    + '<th style="text-align:right;padding:6px 8px">Cantidad Atribuible a la Operación</th>'
+    + '</tr>';
+
+  tbody.innerHTML = dataArr.map(function(row, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    return '<tr style="' + bg + '">'
+      + '<td style="padding:4px 8px;font-size:12px" class="esm-disp-desc">' + row.desc + '</td>'
+      + '<td style="padding:4px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:6px;font-size:11px">$</span>'
+        + '<input type="number" value="' + row.precio + '" min="0"'
+        + ' style="width:100%;text-align:right;padding-left:18px;font-size:12px" oninput="cdcEsmUpdate()"></div></td>'
+      + '<td style="padding:4px 8px;text-align:center"><input type="number" value="' + row.cantTotal + '" min="0"'
+        + ' style="width:100%;text-align:center;font-size:12px" oninput="cdcEsmUpdate()"></td>'
+      + '<td style="text-align:right;padding:4px 8px;font-family:var(--mono);font-size:12px" class="esm-disp-atrib">' + sumFte.toFixed(2) + '</td>'
+      + '</tr>';
+  }).join('');
+}
+
+function cdcEsmUpdate() {
+  var fte = cdcEsmGetFte();
+  var totalFte = 0;
+  document.querySelectorAll('#esm-equipo-tbody tr').forEach(function(r) {
+    var ded = parseFloat((r.querySelector('.esm-ded-inp')||{value:'0'}).value) || 0;
+    var rowFte = fte * ded / 100;
+    totalFte += rowFte;
+    var cell = r.querySelector('.esm-fte-val');
+    if (cell) cell.textContent = rowFte.toFixed(2);
+  });
+  var tot = document.getElementById('esm-equipo-total');
+  if (tot) tot.textContent = totalFte.toFixed(2);
+  document.querySelectorAll('#esm-disp-tbody .esm-disp-atrib').forEach(function(td) {
+    td.textContent = totalFte.toFixed(2);
+  });
+}
+
+function cdcEsmRefresh() {
+  var fte = cdcEsmGetFte();
+  var hasEquipo = document.querySelectorAll('#esm-equipo-tbody tr').length > 0;
+  var equipoData = hasEquipo ? cdcEsmReadEquipoState() : ESM_EQUIPO_DATA;
+  var hasDisp    = document.querySelectorAll('#esm-disp-tbody tr').length > 0;
+  var dispData   = hasDisp   ? cdcEsmReadDispState()   : ESM_DISP_DATA;
+  var sumFte = equipoData.reduce(function(acc, r) { return acc + fte * r.dedicacion / 100; }, 0);
+  cdcEsmBuildEquipo(fte, equipoData);
+  cdcEsmBuildDisp(sumFte, dispData);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -5775,6 +6691,9 @@ document.addEventListener('DOMContentLoaded', function() {
   cdcCapRefresh();
   cdcOpexRefresh();
   cdcInvRefresh();
+  cdcBOpexRefresh();
+  cdcBInvRefresh();
+  cdcEsmRefresh();
 });
 
 </script>
