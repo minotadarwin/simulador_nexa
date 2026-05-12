@@ -53,7 +53,7 @@ body {
 /* ── LAYOUT ── */
 .app-shell {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 1fr;
   grid-template-rows: 56px 1fr;
   min-height: 100vh;
 }
@@ -64,11 +64,11 @@ body {
   background: var(--ink);
   display: flex;
   align-items: center;
-  padding: 0 28px;
-  gap: 20px;
+  padding: 0 20px 0 12px;
+  gap: 12px;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 110;
 }
 .topbar-logo {
   display: flex;
@@ -125,7 +125,57 @@ body {
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
+  overflow-x: hidden;
+  position: fixed;
+  top: 56px;
+  left: 0;
+  width: 260px;
+  height: calc(100vh - 56px);
+  transform: translateX(0);
+  transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s;
+  z-index: 100;
 }
+.sidebar.hidden {
+  transform: translateX(-100%);
+  box-shadow: none;
+}
+
+/* Overlay oscuro al abrir sidebar en modo oculto */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 56px 0 0 0;
+  background: rgba(0,0,0,.32);
+  z-index: 99;
+}
+.sidebar-overlay.visible { display: block; }
+
+/* Botón hamburguesa en topbar */
+.sidebar-menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: rgba(255,255,255,.7);
+  font-size: 18px;
+  margin-right: 8px;
+  transition: background .12s;
+  user-select: none;
+  flex-shrink: 0;
+}
+.sidebar-menu-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+/* Main siempre ocupa todo, con margen izquierdo igual al sidebar */
+.main {
+  padding: 32px 36px 32px 296px;
+  overflow-y: auto;
+  background: #EDF0F5;
+  transition: padding-left .28s cubic-bezier(.4,0,.2,1);
+}
+.sidebar-hidden .main { padding-left: 36px; }
 .sidebar-section {
   padding: 0 16px 8px;
   font-size: 10px;
@@ -136,6 +186,16 @@ body {
   margin-top: 12px;
 }
 .sidebar-section:first-child { margin-top: 0; }
+
+.sidebar-section-toggle {
+  padding: 0 16px 8px;
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  color: var(--ink-4); text-transform: uppercase;
+  margin-top: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; user-select: none;
+}
+.sidebar-section-toggle:hover { color: var(--ink-3); }
 
 /* Sidebar nav item (for non-step items) */
 .nav-item {
@@ -284,11 +344,7 @@ body {
 }
 
 /* ── MAIN CONTENT ── */
-.main {
-  padding: 32px 36px;
-  overflow-y: auto;
-  background: #EDF0F5;
-}
+/* sobrescrito por regla sidebar arriba */
 
 .panel { display: none; }
 .panel.active { display: block; animation: fadeIn .2s ease; }
@@ -371,6 +427,12 @@ select, input[type="number"], input[type="text"] {
   outline: none;
   appearance: none;
   -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
@@ -1157,14 +1219,117 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
 }
 .op-pill.active { background: var(--op-dim); border-color: var(--op); color: var(--op); }
 
+/* ══════════════════════════════════════
+   PANEL DE CONTROL GENERAL
+   ══════════════════════════════════════ */
+.pcg-grid { display: grid; grid-template-columns: 55fr 45fr; gap: 24px; align-items: start; }
+@media (max-width: 1100px) { .pcg-grid { grid-template-columns: 1fr; } }
+
+/* Secciones colapsables del Panel de Control */
+.pcg-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.pcg-section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--surface-2);
+  cursor: pointer; user-select: none;
+  transition: background .12s;
+}
+.pcg-section-header:hover { background: var(--surface-3); }
+.pcg-section-header-left { display: flex; align-items: center; gap: 10px; }
+.pcg-section-header-icon { font-size: 16px; }
+.pcg-section-header-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.pcg-section-header-desc  { font-size: 11px; color: var(--ink-4); margin-top: 1px; }
+.pcg-section-chevron { font-size: 11px; color: var(--ink-4); transition: transform .18s; }
+.pcg-section.open .pcg-section-chevron { transform: rotate(180deg); }
+.pcg-section-body { display: none; padding: 20px; border-top: 1px solid var(--border); }
+.pcg-section.open .pcg-section-body { display: block; }
+
+.pcg-section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-4); margin: 20px 0 10px;
+}
+.pcg-section-title:first-child { margin-top: 0; }
+
+/* Volumetría stat cards */
+.vol-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.vol-metric-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 14px;
+}
+.vol-metric-label { font-size: 10px; color: var(--ink-4); margin-bottom: 3px; }
+.vol-metric-value { font-size: 18px; font-weight: 700; font-family: var(--mono); color: var(--ink); }
+
+/* Volumetría tables */
+.vol-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 16px; }
+.vol-table th {
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  background: var(--surface-3); color: var(--ink-4); padding: 6px 8px;
+  border: 1px solid var(--border); text-align: center; white-space: nowrap;
+}
+.vol-table td { padding: 5px 8px; border: 1px solid var(--border); vertical-align: middle; }
+.vol-table td.canal-name { font-size: 11px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.vol-table td.total-row { background: var(--surface-2); font-weight: 700; font-family: var(--mono); font-size: 11px; text-align: right; }
+.vol-table td.pct-cell { text-align: right; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.vol-table input[type="number"] {
+  width: 60px; border: 1px solid var(--border); border-radius: 4px;
+  padding: 3px 5px; font-size: 11px; font-family: var(--mono);
+  background: var(--surface); color: var(--ink); text-align: right;
+}
+.vol-table input[type="number"]:focus { outline: none; border-color: var(--blue); }
+.cadena-checks { display: flex; gap: 16px; margin-bottom: 8px; align-items: center; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.cadena-checks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+/* Pólizas table */
+.poliza-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.poliza-table th {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--surface-3); color: var(--ink-4); padding: 6px 10px;
+  border-bottom: 2px solid var(--border); text-align: left;
+}
+.poliza-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.poliza-table tr:last-child td { border-bottom: none; }
+.poliza-table input[type="number"] {
+  width: 70px; border: 1px solid var(--border); border-radius: 4px;
+  padding: 3px 6px; font-size: 11px; text-align: right;
+  background: var(--surface); color: var(--ink);
+}
+.poliza-table input[type="number"]:disabled { background: var(--surface-2); color: var(--ink-4); }
+
+/* Reglas de Negocio table */
+.rn-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rn-table th {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--surface-3); color: var(--ink-4); padding: 7px 14px;
+  border-bottom: 2px solid var(--border); text-align: left;
+}
+.rn-table td { padding: 7px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.rn-table tfoot td { border-top: 2px solid var(--border); border-bottom: none; background: var(--surface-2); padding: 8px 14px; }
+.rn-label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.rn-readonly { text-align: right; font-family: var(--mono); font-size: 12px; color: var(--ink-3); background: var(--surface-2); }
+.rn-table input[type="number"] { width: 80px; text-align: right; }
+
+/* Ciudades table */
+.ciudades-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+.ciudades-table th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-4); padding: 6px 10px; background: var(--surface-3); border-bottom: 1px solid var(--border); }
+.ciudades-table td { padding: 5px 10px; border-bottom: 1px solid var(--border); }
+.ciudades-table input { border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; font-size: 12px; background: var(--surface); color: var(--ink); }
+.ciudades-table input[type="text"] { width: 150px; }
+.ciudades-table input[type="number"] { width: 70px; text-align: right; }
+
 </style>
 </head>
 <body>
 
-<div class="app-shell">
+<div class="app-shell" id="app-shell">
 
   <!-- TOPBAR -->
   <header class="topbar">
+    <div class="sidebar-menu-btn" onclick="toggleSidebar()" title="Menú">&#9776;</div>
     <div class="topbar-logo">
       <div class="logo-mark">
         <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1183,8 +1348,11 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
     </div>
   </header>
 
+  <!-- Overlay al colapsar sidebar -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
 
     <!-- Sistema -->
     <div class="sidebar-section">Sistema</div>
@@ -1196,37 +1364,58 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
       </div>
     </div>
     <!-- Flujo -->
-    <div class="sidebar-section" style="margin-top:16px">Flujo del deal</div>
+    <div class="sidebar-section-toggle" onclick="sidebarToggleFlujo()" id="sidebar-flujo-header" style="margin-top:16px">
+      <span>Flujo del deal</span>
+      <span id="sidebar-flujo-chevron" style="font-size:9px;transition:transform .18s;display:inline-block">&#9660;</span>
+    </div>
 
-    <div class="step-item" data-step="1" onclick="goStep(1)">
-      <div class="step-num" id="sn-1">1</div>
-      <div class="step-info">
-        <div class="step-label">Cliente &amp; Deal</div>
-        <div class="step-desc">Identificaci&oacute;n y modelo</div>
+    <div id="sidebar-flujo-body">
+      <div class="nav-item" id="nav-pcg" onclick="showPanel('pcg')">
+        <div class="nav-icon">&#9783;</div>
+        <div>
+          <div class="nav-label">Panel de Control</div>
+          <div class="nav-desc">Datos operativos y volumetr&iacute;a</div>
+        </div>
       </div>
-    </div>
-    <div class="step-connector"></div>
-    <div class="step-item" data-step="2" onclick="goStep(2)">
-      <div class="step-num" id="sn-2">2</div>
-      <div class="step-info">
-        <div class="step-label">Equipo</div>
-        <div class="step-desc">FTE y perfiles de apoyo</div>
+
+      <div class="nav-item" id="nav-cdc" onclick="showPanel('cdc')">
+        <div class="nav-icon">&#9741;</div>
+        <div>
+          <div class="nav-label">Condiciones de cadena</div>
+          <div class="nav-desc">Estructura y ratios por cadena</div>
+        </div>
       </div>
-    </div>
-    <div class="step-connector"></div>
-    <div class="step-item" data-step="3" onclick="goStep(3)">
-      <div class="step-num" id="sn-3">3</div>
-      <div class="step-info">
-        <div class="step-label">Par&aacute;metros</div>
-        <div class="step-desc">Operativos y costos</div>
+
+      <div class="step-item" data-step="1" onclick="goStep(1)">
+        <div class="step-num" id="sn-1">1</div>
+        <div class="step-info">
+          <div class="step-label">Cliente &amp; Deal</div>
+          <div class="step-desc">Identificaci&oacute;n y modelo</div>
+        </div>
       </div>
-    </div>
-    <div class="step-connector"></div>
-    <div class="step-item" data-step="4" onclick="goStep(4)" id="step4-item">
-      <div class="step-num" id="sn-4">4</div>
-      <div class="step-info">
-        <div class="step-label">Resultados</div>
-        <div class="step-desc">P&amp;G y tarifas</div>
+      <div class="step-connector"></div>
+      <div class="step-item" data-step="2" onclick="goStep(2)">
+        <div class="step-num" id="sn-2">2</div>
+        <div class="step-info">
+          <div class="step-label">Equipo</div>
+          <div class="step-desc">FTE y perfiles de apoyo</div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" data-step="3" onclick="goStep(3)">
+        <div class="step-num" id="sn-3">3</div>
+        <div class="step-info">
+          <div class="step-label">Par&aacute;metros</div>
+          <div class="step-desc">Operativos y costos</div>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" data-step="4" onclick="goStep(4)" id="step4-item">
+        <div class="step-num" id="sn-4">4</div>
+        <div class="step-info">
+          <div class="step-label">Resultados</div>
+          <div class="step-desc">P&amp;G y tarifas</div>
+        </div>
       </div>
     </div>
 
@@ -1452,6 +1641,972 @@ tr.op-row-prod    td  { background: var(--green-dim) !important; }
 
     </div><!-- /panel-param -->
 
+
+    <!-- ══════════════════════════════════════
+         PANEL DE CONTROL GENERAL
+         ══════════════════════════════════════ -->
+    <div class="panel" id="panel-pcg">
+      <div class="page-header">
+        <div class="page-title">Panel de Control General</div>
+        <div class="page-sub">Datos operativos, volumetr&iacute;a y par&aacute;metros del deal</div>
+      </div>
+
+      <!-- ── Sección: Datos Operativos ── -->
+      <div class="pcg-section open" id="pcg-sec-operativos">
+        <div class="pcg-section-header" onclick="pcgToggleSection('pcg-sec-operativos')">
+          <div class="pcg-section-header-left">
+            <span class="pcg-section-header-icon">&#128196;</span>
+            <div>
+              <div class="pcg-section-header-title">Datos Operativos</div>
+              <div class="pcg-section-header-desc">Identificación del deal, costos, ciudades, pólizas y volumetría</div>
+            </div>
+          </div>
+          <span class="pcg-section-chevron">&#9660;</span>
+        </div>
+        <div class="pcg-section-body">
+
+      <div>
+
+          <!-- CARD: Identificación del Deal -->
+          <div class="card">
+            <div class="card-title">Identificaci&oacute;n del Deal</div>
+            <div class="field-grid field-grid-2" style="gap:16px">
+              <div class="field">
+                <label class="field-label">Servicio</label>
+                <select id="pcg-servicio">
+                  <option selected>Cobranzas</option>
+                  <option>SAC</option>
+                  <option>Ventas Multicanal</option>
+                  <option>SACO</option>
+                  <option>Plataformas</option>
+                  <option>Captura de Datos</option>
+                </select>
+              </div>
+              <!-- Cliente: lista + opción agregar nuevo -->
+              <div class="field">
+                <label class="field-label">Cliente</label>
+                <select id="pcg-cliente-select" onchange="pcgToggleCliente()">
+                  <option value="">— Seleccionar —</option>
+                  <option value="__nuevo__">+ Agregar cliente nuevo</option>
+                </select>
+              </div>
+              <!-- Campo texto: solo visible al seleccionar "Agregar cliente nuevo" -->
+              <div class="field" id="pcg-campo-nuevo" style="display:none">
+                <label class="field-label">Nombre del cliente nuevo</label>
+                <input type="text" id="pcg-cliente-nuevo" placeholder="Ingrese nombre del cliente">
+              </div>
+
+              <div class="field">
+                <label class="field-label">Tipo de cliente</label>
+                <select id="pcg-tipo-cliente">
+                  <option value="">— Seleccionar —</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Per&iacute;odo de pago (d&iacute;as)</label>
+                <select id="pcg-periodo-pago">
+                  <option value="">— Seleccionar —</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Fecha Inicio</label>
+                <input type="date" id="pcg-fecha-inicio" value="2026-01-01">
+              </div>
+              <div class="field">
+                <label class="field-label">Duraci&oacute;n (meses)</label>
+                <input type="number" id="pcg-duracion" value="24" min="1">
+              </div>
+              <div class="field">
+                <label class="field-label">Ciudad</label>
+                <select id="pcg-ciudad" onchange="pcgLoadLocalidades()">
+                  <option value="">— Seleccionar —</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Localidad / Sede</label>
+                <select id="pcg-localidad">
+                  <option value="">— Seleccionar ciudad primero —</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Costos Operativos -->
+          <div class="card">
+            <div class="card-title">Costos Operativos</div>
+            <div class="field-grid field-grid-2" style="gap:16px">
+              <div class="field">
+                <label class="field-label">Tarifa diaria de capacitaci&oacute;n (COP)</label>
+                <input type="number" id="pcg-tarifa-cap" value="20000" min="0">
+              </div>
+              <div class="field">
+                <label class="field-label">Crucero (COP)</label>
+                <input type="number" id="pcg-crucero" value="8422" min="0">
+              </div>
+              <div class="field">
+                <label class="field-label">Horas de formaci&oacute;n mensual</label>
+                <input type="number" id="pcg-horas-form" value="8" min="0">
+              </div>
+              <div class="field">
+                <label class="field-label">% de Ausentismo</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pcg-ausentismo" value="7" min="0" max="100" step="0.1">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">% de Rotaci&oacute;n</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pcg-rotacion" value="9" min="0" max="100" step="0.1">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Costo de financiaci&oacute;n</label>
+                <select id="pcg-financiacion">
+                  <option value="">— Seleccionar —</option>
+                  <option value="Si">S&iacute;</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Ciudades -->
+          <div class="card">
+            <div class="card-title">Ciudades donde se encuentra el recurso</div>
+            <table class="ciudades-table">
+              <thead>
+                <tr>
+                  <th>Ciudad</th>
+                  <th style="text-align:right">Proporci&oacute;n (%)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ciudades-tbody">
+                <tr>
+                  <td><input type="text" value="Bogota" oninput="updateCiudadTotal()"></td>
+                  <td><input type="number" value="100" min="0" max="100" step="1" oninput="updateCiudadTotal()"></td>
+                  <td><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove(); updateCiudadTotal()" style="padding:3px 8px; font-size:11px">&#10005;</button></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td style="font-size:11px; font-weight:700; color:var(--ink-3); padding:6px 10px;">Total</td>
+                  <td id="ciudad-total" style="font-family:var(--mono); font-size:12px; font-weight:700; text-align:right; padding:6px 10px; color:var(--ink);">100%</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+            <button class="btn btn-sm btn-secondary" onclick="addCiudadRow()" style="margin-top:4px">&#43; Agregar ciudad</button>
+          </div>
+
+          <!-- CARD: Pólizas Fijas -->
+          <div class="card">
+            <div class="card-title">P&oacute;lizas Fijas</div>
+            <div style="display:flex;gap:16px;align-items:flex-end">
+              <div class="field" style="flex:1">
+                <label class="field-label">ICA (%)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pcg-ica" value="1" min="0" max="100" step="0.01"
+                         oninput="this.value=Math.max(0,Math.min(100,parseFloat(this.value)||0))">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+              <div class="field" style="flex:1">
+                <label class="field-label">GMF (Gravamen a los movimientos financieros) (%)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pcg-gmf" value="0.40" min="0" max="100" step="0.01"
+                         oninput="this.value=Math.max(0,Math.min(100,parseFloat(this.value)||0))">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Pólizas -->
+          <div class="card">
+            <div class="card-title">P&oacute;lizas</div>
+            <div style="overflow-x:auto">
+              <table class="poliza-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:200px">P&oacute;liza</th>
+                    <th style="text-align:center">Activa</th>
+                    <th style="text-align:right">% P&oacute;liza</th>
+                    <th style="text-align:right">% Atribuible</th>
+                    <th style="text-align:center">¿Se extiende?</th>
+                    <th style="text-align:right">Ext. meses</th>
+                  </tr>
+                </thead>
+                <tbody id="polizas-fixed-tbody">
+                  <tr>
+                    <td>P&oacute;liza de Seriedad</td>
+                    <td style="text-align:center"><input type="checkbox"></td>
+                    <td><input type="number" value="0.50" step="0.01" min="0"></td>
+                    <td><input type="number" value="10" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>P&oacute;liza de Cumplimiento</td>
+                    <td style="text-align:center"><input type="checkbox" checked></td>
+                    <td><input type="number" value="0.62" step="0.01" min="0"></td>
+                    <td><input type="number" value="20" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>Poliza de Salarios</td>
+                    <td style="text-align:center"><input type="checkbox" checked></td>
+                    <td><input type="number" value="1.19" step="0.01" min="0"></td>
+                    <td><input type="number" value="10" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>Poliza de Calidad</td>
+                    <td style="text-align:center"><input type="checkbox" checked></td>
+                    <td><input type="number" value="1.19" step="0.01" min="0"></td>
+                    <td><input type="number" value="20" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>Poliza de rc cruzada</td>
+                    <td style="text-align:center"><input type="checkbox"></td>
+                    <td><input type="number" value="2.75" step="0.01" min="0"></td>
+                    <td><input type="number" value="40" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>Poliza de IRF</td>
+                    <td style="text-align:center"><input type="checkbox"></td>
+                    <td><input type="number" value="2.75" step="0.01" min="0"></td>
+                    <td><input type="number" value="10" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>P&oacute;liza de Responsabilidad</td>
+                    <td style="text-align:center"><input type="checkbox" checked></td>
+                    <td><input type="number" value="0.69" step="0.01" min="0"></td>
+                    <td><input type="number" value="40" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>Comisi&oacute;n de Admin (1.18% sobre ventas)</td>
+                    <td style="text-align:center"><input type="checkbox" checked></td>
+                    <td><input type="number" value="1.18" step="0.01" min="0"></td>
+                    <td><input type="number" value="100" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                  <tr>
+                    <td>Otros impuestos</td>
+                    <td style="text-align:center"><input type="checkbox"></td>
+                    <td><input type="number" value="1.00" step="0.01" min="0"></td>
+                    <td><input type="number" value="0" step="1" min="0"></td>
+                    <td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>
+                    <td><input type="number" value="" step="1" min="0" disabled style="background:var(--surface-2)"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pcg-section-title" style="margin-top:20px">Adici&oacute;n de P&oacute;liza</div>
+            <div style="overflow-x:auto">
+              <table class="poliza-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:200px">P&oacute;liza</th>
+                    <th style="text-align:center">Activa</th>
+                    <th style="text-align:right">% P&oacute;liza</th>
+                    <th style="text-align:right">% Atribuible</th>
+                    <th style="text-align:center">¿Se extiende?</th>
+                    <th style="text-align:right">Ext. meses</th>
+                  </tr>
+                </thead>
+                  <tbody id="polizas-extra-tbody"></tbody>
+                </table>
+              </div>
+              <button class="btn btn-sm" onclick="addPolizaRow()" style="margin-top:8px">&#43; Agregar póliza</button>
+          </div>
+        </div><!-- /inner wrapper -->
+
+        </div><!-- /pcg-section-body -->
+      </div><!-- /pcg-sec-operativos -->
+
+      <!-- ─── VOLUMETRÍA ─── -->
+      <div class="pcg-section open" id="pcg-sec-volumetria">
+        <div class="pcg-section-header" onclick="pcgToggleSection('pcg-sec-volumetria')">
+          <div class="pcg-section-header-left">
+            <span class="pcg-section-header-icon">📊</span>
+            <div>
+              <div class="pcg-section-header-title">Volumetr&iacute;a</div>
+              <div class="pcg-section-header-desc">Indexaci&oacute;n, m&eacute;tricas y distribuci&oacute;n de canales Inbound / Outbound</div>
+            </div>
+          </div>
+          <span class="pcg-section-chevron">&#9660;</span>
+        </div>
+        <div class="pcg-section-body">
+
+          <!-- CARD: Indexación -->
+          <div class="card">
+            <div class="card-title">Indexaci&oacute;n</div>
+            <div class="field-grid field-grid-2" style="gap:16px">
+              <div class="field">
+                <label class="field-label">Componente Humano</label>
+                <select id="pcg-comp-humano">
+                  <option selected>70% SMMLV 30% IPC</option>
+                  <option>100% SMMLV</option>
+                  <option>100% IPC</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Componente Tecnol&oacute;gico</label>
+                <select id="pcg-comp-tec">
+                  <option selected>IPC</option>
+                  <option>ITI</option>
+                  <option>Otro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Frecuencia</label>
+                <select id="pcg-frecuencia">
+                  <option selected>Anual</option>
+                  <option>Semestral</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Mes de Ajuste</label>
+                <input type="number" id="pcg-mes-ajuste" value="1" min="1" max="12">
+              </div>
+              <div class="field" style="grid-column:1/-1">
+                <label class="field-label">Tasa de inter&eacute;s mensual (%)</label>
+                <div class="input-with-unit">
+                  <input type="number" id="pcg-tasa-interes" value="1.53" step="0.01" min="0">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Métricas calculadas -->
+          <div class="card">
+            <div class="card-title">M&eacute;tricas calculadas</div>
+            <div class="vol-metrics">
+              <div class="vol-metric-card">
+                <div class="vol-metric-label">TMO — Promedio mensual</div>
+                <div class="vol-metric-value" id="pcg-tmo-val">0.14506</div>
+                <div style="font-size:10px;color:var(--ink-4);margin-top:3px">Inbound / Outbound</div>
+              </div>
+              <div class="vol-metric-card">
+                <div class="vol-metric-label">Productividad</div>
+                <div class="vol-metric-value" id="pcg-prod-val">65%</div>
+              </div>
+              <div class="vol-metric-card">
+                <div class="vol-metric-label">FTE (mensual promedio)</div>
+                <div class="vol-metric-value" id="pcg-fte-val">168</div>
+              </div>
+              <div class="vol-metric-card">
+                <div class="vol-metric-label">Vol. gestionado por FTE</div>
+                <div class="vol-metric-value" id="pcg-vol-fte-val">752.82</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Inbound -->
+          <div class="card">
+            <div class="card-title">Inbound</div>
+            <div class="cadena-checks">
+              <label><input type="checkbox" checked> Cadena A</label>
+              <label><input type="checkbox"> Cadena B</label>
+              <label><input type="checkbox"> Cadena C</label>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="vol-table" id="tbl-inbound">
+                <thead>
+                  <tr>
+                    <th style="text-align:left">Canal</th>
+                    <th>FTE</th>
+                    <th>Volumen</th>
+                    <th>Vol (Cdna B)</th>
+                    <th>Vol (Cdna C)</th>
+                    <th>Cdna A %</th>
+                    <th>Cdna B %</th>
+                    <th>Cdna C %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="canal-name">WhatsApp</td>
+                    <td><input type="number" class="ib-fte" value="10" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="10" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Correo</td>
+                    <td><input type="number" class="ib-fte" value="15" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="15" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">WebChat</td>
+                    <td><input type="number" class="ib-fte" value="20" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="20" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Mensajes</td>
+                    <td><input type="number" class="ib-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Voz</td>
+                    <td><input type="number" class="ib-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Otros</td>
+                    <td><input type="number" class="ib-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">IVR</td>
+                    <td><input type="number" class="ib-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ib-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ib-pcta">—</td>
+                    <td class="pct-cell ib-pctb">—</td>
+                    <td class="pct-cell ib-pctc">—</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td class="canal-name" style="font-weight:700">Total</td>
+                    <td class="total-row" id="ib-tot-fte">0</td>
+                    <td class="total-row" id="ib-tot-vol">0</td>
+                    <td class="total-row" id="ib-tot-volb">0</td>
+                    <td class="total-row" id="ib-tot-volc">0</td>
+                    <td class="pct-cell">100%</td>
+                    <td class="pct-cell">100%</td>
+                    <td class="pct-cell">100%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARD: Outbound -->
+          <div class="card">
+            <div class="card-title">Outbound</div>
+            <div class="cadena-checks">
+              <label><input type="checkbox" checked> Cadena A</label>
+              <label><input type="checkbox"> Cadena B</label>
+              <label><input type="checkbox"> Cadena C</label>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="vol-table" id="tbl-outbound">
+                <thead>
+                  <tr>
+                    <th style="text-align:left">Canal</th>
+                    <th>FTE</th>
+                    <th>Volumen</th>
+                    <th>Vol (Cdna B)</th>
+                    <th>Vol (Cdna C)</th>
+                    <th>Cdna A %</th>
+                    <th>Cdna B %</th>
+                    <th>Cdna C %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="canal-name">WhatsApp</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Mensajes</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Correo</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">WebChat</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">IVR</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Fuerza de ventas</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Otros</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                  <tr>
+                    <td class="canal-name">Voz</td>
+                    <td><input type="number" class="ob-fte" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-vol" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volb" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td><input type="number" class="ob-volc" value="0" min="0" oninput="calcVolumetria()"></td>
+                    <td class="pct-cell ob-pcta">—</td>
+                    <td class="pct-cell ob-pctb">—</td>
+                    <td class="pct-cell ob-pctc">—</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td class="canal-name" style="font-weight:700">Total</td>
+                    <td class="total-row" id="ob-tot-fte">0</td>
+                    <td class="total-row" id="ob-tot-vol">0</td>
+                    <td class="total-row" id="ob-tot-volb">0</td>
+                    <td class="total-row" id="ob-tot-volc">0</td>
+                    <td class="pct-cell">100%</td>
+                    <td class="pct-cell">100%</td>
+                    <td class="pct-cell">100%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARD: Total Inbound + Outbound -->
+          <div class="card">
+            <div class="card-title">Total (Inbound + Outbound)</div>
+            <div style="overflow-x:auto">
+              <table class="vol-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left">Canal</th>
+                    <th>FTE Total</th>
+                    <th>Vol. Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-total-tbody">
+                  <tr><td class="canal-name">WhatsApp</td><td class="total-row" id="tot-wa">0</td><td class="total-row" id="tot-wa-v">0</td></tr>
+                  <tr><td class="canal-name">Correo</td><td class="total-row" id="tot-co">0</td><td class="total-row" id="tot-co-v">0</td></tr>
+                  <tr><td class="canal-name">WebChat</td><td class="total-row" id="tot-wc">0</td><td class="total-row" id="tot-wc-v">0</td></tr>
+                  <tr><td class="canal-name">Mensajes</td><td class="total-row" id="tot-me">0</td><td class="total-row" id="tot-me-v">0</td></tr>
+                  <tr><td class="canal-name">Voz</td><td class="total-row" id="tot-vo">0</td><td class="total-row" id="tot-vo-v">0</td></tr>
+                  <tr><td class="canal-name">IVR</td><td class="total-row" id="tot-iv">0</td><td class="total-row" id="tot-iv-v">0</td></tr>
+                  <tr><td class="canal-name">Fuerza de ventas</td><td class="total-row" id="tot-fv">0</td><td class="total-row" id="tot-fv-v">0</td></tr>
+                  <tr><td class="canal-name">Otros</td><td class="total-row" id="tot-ot">0</td><td class="total-row" id="tot-ot-v">0</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td class="canal-name" style="font-weight:700">TOTAL</td>
+                    <td class="total-row" id="tot-all-fte" style="background:var(--blue-dim);color:var(--blue)">0</td>
+                    <td class="total-row" id="tot-all-vol" style="background:var(--blue-dim);color:var(--blue)">0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- /pcg-section-body -->
+      </div><!-- /pcg-sec-volumetria -->
+
+      <!-- ── Sección: Escenarios Comerciales ── -->
+      <div class="pcg-section open" id="pcg-sec-escenarios">
+        <div class="pcg-section-header" onclick="pcgToggleSection('pcg-sec-escenarios')">
+          <div class="pcg-section-header-left">
+            <span class="pcg-section-header-icon">🎯</span>
+            <div>
+              <div class="pcg-section-header-title">Formato Comercial &mdash; Escenarios</div>
+              <div class="pcg-section-header-desc">Configuraci&oacute;n de hasta 5 escenarios de oferta con modalidad, canal y modelo de cobro</div>
+            </div>
+          </div>
+          <span class="pcg-section-chevron">&#9660;</span>
+        </div>
+        <div class="pcg-section-body">
+          <div id="esc-container" style="display:flex;flex-direction:column;gap:16px"></div>
+          <button class="btn btn-sm" id="esc-add-btn" onclick="escAddScenario()" style="margin-top:4px">&#43; Agregar escenario</button>
+        </div>
+      </div><!-- /pcg-sec-escenarios -->
+
+      <!-- ── Sección: Reglas de Negocio ── -->
+      <div class="pcg-section" id="pcg-sec-reglas">
+        <div class="pcg-section-header" onclick="pcgToggleSection('pcg-sec-reglas')">
+          <div class="pcg-section-header-left">
+            <span class="pcg-section-header-icon">&#9878;</span>
+            <div>
+              <div class="pcg-section-header-title">Reglas de Negocio</div>
+              <div class="pcg-section-header-desc">Margen objetivo, contingencias, mark up, descuentos e imprevistos</div>
+            </div>
+          </div>
+          <span class="pcg-section-chevron">&#9660;</span>
+        </div>
+        <div class="pcg-section-body">
+
+          <!-- Margen objetivo -->
+          <div class="card">
+            <div class="card-title">Margen Objetivo</div>
+            <div style="max-width:320px">
+              <div class="field">
+                <label class="field-label">% Asociado</label>
+                <div class="input-with-unit">
+                  <input type="number" id="rn-margen" value="18" min="0" max="100" step="0.1"
+                         oninput="this.value=Math.max(0,Math.min(100,parseFloat(this.value)||0));rnCalcAcumulado()">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reglas de negocio -->
+          <div class="card">
+            <div class="card-title">Reglas de Negocio</div>
+            <div style="overflow-x:auto">
+              <table class="rn-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:220px">Regla de negocio</th>
+                    <th style="text-align:right;width:130px">% Asociado</th>
+                    <th style="text-align:right;width:130px">Valor Mínimo</th>
+                    <th style="text-align:right;width:130px">Valor Máximo</th>
+                  </tr>
+                </thead>
+                <tbody id="rn-tbody">
+                  <tr>
+                    <td class="rn-label">Contingencia Operativa</td>
+                    <td><div class="input-with-unit"><input type="number" class="rn-pct" value="3" min="0" max="100" step="0.1" oninput="rnValidate(this);rnCalcAcumulado()"><span class="input-unit">%</span></div></td>
+                    <td class="rn-readonly">3%</td>
+                    <td class="rn-readonly">5%</td>
+                  </tr>
+                  <tr>
+                    <td class="rn-label">Contingencia Comercial</td>
+                    <td><div class="input-with-unit"><input type="number" class="rn-pct" value="0" min="0" max="100" step="0.1" oninput="rnValidate(this);rnCalcAcumulado()"><span class="input-unit">%</span></div></td>
+                    <td class="rn-readonly">8%</td>
+                    <td class="rn-readonly">12%</td>
+                  </tr>
+                  <tr>
+                    <td class="rn-label">Mark up (complejidad, horarios)</td>
+                    <td><div class="input-with-unit"><input type="number" class="rn-pct" value="0" min="0" max="100" step="0.1" oninput="rnValidate(this);rnCalcAcumulado()"><span class="input-unit">%</span></div></td>
+                    <td class="rn-readonly">2%</td>
+                    <td class="rn-readonly">8%</td>
+                  </tr>
+                  <tr>
+                    <td class="rn-label">Descuento volumen</td>
+                    <td><div class="input-with-unit"><input type="number" class="rn-pct" value="0" min="0" max="100" step="0.1" oninput="rnValidate(this);rnCalcAcumulado()"><span class="input-unit">%</span></div></td>
+                    <td class="rn-readonly">0%</td>
+                    <td class="rn-readonly">8%</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="rn-total-row">
+                    <td><strong>Porcentaje acumulado</strong></td>
+                    <td id="rn-total-pct" style="text-align:right;font-family:var(--mono);font-weight:700">3%</td>
+                    <td style="text-align:right;font-family:var(--mono);color:var(--ink-3)">12%</td>
+                    <td style="text-align:right;font-family:var(--mono);color:var(--ink-3)">15%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Imprevistos -->
+          <div class="card">
+            <div class="card-title">Imprevistos</div>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+              <div class="field" style="flex:0 0 200px">
+                <label class="field-label">% Imprevistos</label>
+                <div class="input-with-unit">
+                  <input type="number" id="rn-imprevistos" value="0" min="0" max="100" step="0.1"
+                         oninput="this.value=Math.max(0,Math.min(100,parseFloat(this.value)||0))">
+                  <span class="input-unit">%</span>
+                </div>
+              </div>
+              <p style="font-size:12px;color:var(--ink-4);margin:0;padding-top:20px">
+                &#9432; Se añade luego de la tarifa para ver el ingreso total del deal
+              </p>
+            </div>
+          </div>
+
+        </div><!-- /pcg-section-body reglas -->
+      </div><!-- /pcg-sec-reglas -->
+
+    </div><!-- /panel-pcg -->
+
+    <!-- ══════════════════════════════════════
+         PANEL CDC — Condiciones de cadena
+         ══════════════════════════════════════ -->
+    <div class="panel" id="panel-cdc">
+      <div class="panel-header">
+        <div class="panel-title">Condiciones de cadena</div>
+        <div class="panel-subtitle">Estructura de perfiles, ratios y recursos por cadena seleccionada en volumetr&iacute;a</div>
+      </div>
+
+      <!-- Aviso cuando ninguna cadena está activa -->
+      <div id="cdc-empty-notice" class="card" style="text-align:center;padding:32px;display:none">
+        <div style="font-size:28px;margin-bottom:8px">&#9741;</div>
+        <div style="font-weight:600;margin-bottom:6px">Sin cadenas activas</div>
+        <div style="font-size:13px;color:var(--ink-3)">Selecciona al menos una cadena (A, B o C) en la secci&oacute;n de Volumetr&iacute;a del Panel de Control para habilitar esta pantalla.</div>
+      </div>
+
+      <!-- ── Cadena A ── -->
+      <div class="pcg-section open" id="cdc-sec-a">
+        <div class="pcg-section-header" onclick="pcgToggleSection('cdc-sec-a')">
+          <div class="pcg-section-header-left">
+            <span class="pcg-section-header-icon">🔵</span>
+            <div>
+              <div class="pcg-section-header-title">Condiciones de cadena A</div>
+              <div class="pcg-section-header-desc">Perfiles, ratios y recursos para los canales Inbound / Outbound de Cadena A</div>
+            </div>
+          </div>
+          <span class="pcg-section-chevron">&#9660;</span>
+        </div>
+        <div class="pcg-section-body">
+
+          <!-- ── Subsección: Recurso Humano ── -->
+          <div class="pcg-section open" id="cdc-rrhh-a" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-rrhh-a')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <div class="pcg-section-header-left">
+                <span class="pcg-section-header-icon">👥</span>
+                <div>
+                  <div class="pcg-section-header-title">Recurso Humano</div>
+                  <div class="pcg-section-header-desc">Perfiles &mdash; Estructura del equipo y Ratios por cargo</div>
+                </div>
+              </div>
+              <span class="pcg-section-chevron">&#9660;</span>
+            </div>
+            <div class="pcg-section-body">
+
+              <!-- ── CARD: Perfiles – Estructura del Equipo ── -->
+              <div class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                  <div class="card-title" style="margin:0">Perfiles &mdash; Estructura del Equipo</div>
+                  <button class="btn btn-sm" onclick="cdcAddPerfil()">&#43; Agregar perfil</button>
+                </div>
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-perfiles-table" style="min-width:860px;width:100%">
+                    <thead>
+                      <tr>
+                        <th style="text-align:left;padding:7px 10px">Modalidad</th>
+                        <th style="text-align:left;padding:7px 10px">Canal</th>
+                        <th style="text-align:left;min-width:130px;padding:7px 10px">Perfil <span style="color:#DC2626">&#9679;</span></th>
+                        <th style="text-align:center;padding:7px 10px">FTE <span style="color:#DC2626">&#9679;</span></th>
+                        <th style="text-align:center;padding:7px 10px">% Presencia en sede</th>
+                        <th style="text-align:center;padding:7px 10px">Estaciones en sede</th>
+                        <th style="text-align:right;padding:7px 10px">Salario Espec&iacute;fico &mdash; Base</th>
+                        <th style="text-align:center;padding:7px 10px">Comisiones</th>
+                        <th style="width:36px;padding:7px 4px"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="cdc-perfiles-tbody"></tbody>
+                  </table>
+                </div>
+                <div style="font-size:10px;color:#DC2626;margin-top:6px">&#9679; Campo obligatorio</div>
+              </div>
+
+              <!-- ── CARD: Ratios ── -->
+              <div class="card">
+                <div style="margin-bottom:14px">
+                  <div class="card-title">Ratios</div>
+                </div>
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-ratios-tbl" style="width:100%">
+                    <thead id="cdc-ratios-thead"></thead>
+                    <tbody id="cdc-ratios-tbody"></tbody>
+                    <tfoot id="cdc-ratios-tfoot"></tfoot>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </div><!-- /cdc-rrhh-a -->
+
+          <!-- ── Subsección: Capacitaciones - Exámenes Médicos - Estudios de Seguridad ── -->
+          <div class="pcg-section open" id="cdc-capex-a" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-capex-a')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="pcg-section-toggle">▾</span>
+                <div class="pcg-section-header-title">Capacitaciones — Exámenes Médicos — Estudios de Seguridad</div>
+              </div>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+
+              <!-- Inputs globales -->
+              <div class="card" style="margin-bottom:16px">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+                  <div>
+                    <div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">Tarifa diaria de capacitación</div>
+                    <div class="input-with-unit"><span class="input-unit" style="left:10px;right:auto">$</span><input type="number" id="cdc-cap-tarifa" value="20000" min="0" style="width:100%;padding-left:24px;text-align:right" oninput="cdcCapRefresh()"></div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">Crucero (por persona)</div>
+                    <div class="input-with-unit"><span class="input-unit" style="left:10px;right:auto">$</span><input type="number" id="cdc-cap-crucero" value="8421.60" min="0" style="width:100%;padding-left:24px;text-align:right" oninput="cdcCapRefresh()"></div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">Porcentaje de exámenes anuales</div>
+                    <div class="input-with-unit"><input type="number" id="cdc-cap-pct-exam" value="28" min="0" max="100" style="width:100%;text-align:right"><span class="input-unit">%</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabla de perfiles + capacitación -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:12px">Capacitación</div>
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-cap-tbl" style="width:100%">
+                    <thead id="cdc-cap-thead"></thead>
+                    <tbody id="cdc-cap-tbody"></tbody>
+                    <tfoot id="cdc-cap-tfoot"></tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Exámenes Médicos -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:4px">Exámenes Médicos</div>
+                <div style="font-size:11px;color:var(--ink-3);margin-bottom:12px">Costo dividido en la duración del proyecto</div>
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-exam-tbl" style="width:100%">
+                    <thead id="cdc-exam-thead"></thead>
+                    <tbody id="cdc-exam-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Estudios de Seguridad -->
+              <div class="card">
+                <div class="card-title" style="margin-bottom:12px">Estudios de Seguridad</div>
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-seg-tbl" style="width:100%">
+                    <thead id="cdc-seg-thead"></thead>
+                    <tbody id="cdc-seg-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div><!-- /pcg-section-body -->
+          </div><!-- /cdc-capex-a -->
+
+          <!-- ── OPEX Fijo ── -->
+          <div class="pcg-section open" id="cdc-opex-a" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-opex-a')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="pcg-section-toggle">▾</span>
+                <div class="pcg-section-header-title">OPEX Fijo</div>
+              </div>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+              <div class="card">
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-opex-tbl" style="width:100%;table-layout:fixed">
+                    <colgroup id="cdc-opex-cols"></colgroup>
+                    <thead id="cdc-opex-thead"></thead>
+                    <tbody id="cdc-opex-tbody"></tbody>
+                  </table>
+                </div>
+                <button class="btn btn-sm" style="margin-top:12px" onclick="cdcOpexAddRow()">+ Agregar fila</button>
+              </div>
+            </div>
+          </div><!-- /cdc-opex-a -->
+
+          <!-- ── Inversiones ── -->
+          <div class="pcg-section open" id="cdc-inv-a" style="border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px">
+            <div class="pcg-section-header" onclick="pcgToggleSection('cdc-inv-a')" style="background:var(--surface-2);border-radius:var(--radius) var(--radius) 0 0">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="pcg-section-toggle">▾</span>
+                <div class="pcg-section-header-title">Inversiones</div>
+              </div>
+            </div>
+            <div class="pcg-section-body" style="padding:16px">
+              <div class="card">
+                <div style="overflow-x:auto">
+                  <table class="rn-table" id="cdc-inv-tbl" style="width:100%;table-layout:fixed">
+                    <colgroup id="cdc-inv-cols"></colgroup>
+                    <thead id="cdc-inv-thead"></thead>
+                    <tbody id="cdc-inv-tbody"></tbody>
+                  </table>
+                </div>
+                <button class="btn btn-sm" style="margin-top:12px" onclick="cdcInvAddRow()">+ Agregar fila</button>
+              </div>
+            </div>
+          </div><!-- /cdc-inv-a -->
+
+        </div>
+      </div><!-- /cdc-sec-a -->
+
+    </div><!-- /panel-cdc -->
 
     <!-- ══════════════════════════════════════
          PANEL 1 — Cliente & Deal
@@ -1879,7 +3034,7 @@ function generateId() {
    ═══════════════════════════════════════════════════════ */
 function showPanel(name) {
   // Hide all panels
-  ['param','1','2','3','4'].forEach(function(id) {
+  ['param','pcg','cdc','1','2','3','4'].forEach(function(id) {
     var el = g('panel-' + id);
     if (el) el.classList.remove('active');
   });
@@ -1896,12 +3051,25 @@ function showPanel(name) {
     g('panel-param').classList.add('active');
     g('nav-param').classList.add('active');
     currentStep = null;
+  } else if (name === 'pcg') {
+    g('panel-pcg').classList.add('active');
+    g('nav-pcg').classList.add('active');
+    currentStep = null;
+    pcgPopulateMasters();
+    pcgLoadOpPoliza();
+    calcVolumetria();
+    if (!g('esc-container').hasChildNodes()) escInit();
+  } else if (name === 'cdc') {
+    g('panel-cdc').classList.add('active');
+    g('nav-cdc').classList.add('active');
+    currentStep = null;
+    cdcRefresh();
   }
 }
 
 function goStep(n) {
   // Hide param panel, activate step panels
-  ['param','1','2','3','4'].forEach(function(id) {
+  ['param','pcg','cdc','1','2','3','4'].forEach(function(id) {
     var el = g('panel-' + id);
     if (el) el.classList.remove('active');
   });
@@ -1940,6 +3108,1089 @@ function injectParamsBar(panelNum) {
     }
   }
   el.innerHTML = '';
+}
+
+/* ═══════════════════════════════════════════════════════
+   PANEL DE CONTROL GENERAL — JS
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Colapsar / expandir sidebar ── */
+function toggleSidebar() {
+  var sidebar  = g('sidebar');
+  var overlay  = g('sidebar-overlay');
+  var shell    = g('app-shell');
+  var hidden   = sidebar.classList.toggle('hidden');
+  overlay.classList.toggle('visible', !hidden);
+  shell.classList.toggle('sidebar-hidden', hidden);
+}
+
+/* ── Toggle Flujo del deal en sidebar ── */
+function sidebarToggleFlujo() {
+  var body = g('sidebar-flujo-body');
+  var chev = g('sidebar-flujo-chevron');
+  var open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  chev.style.transform = open ? 'rotate(-90deg)' : '';
+}
+
+/* ── Reglas de Negocio ── */
+function rnValidate(inp) {
+  inp.value = Math.max(0, Math.min(100, parseFloat(inp.value) || 0));
+}
+function rnCalcAcumulado() {
+  var inputs = document.querySelectorAll('#rn-tbody .rn-pct');
+  var total = 0;
+  inputs.forEach(function(i){ total += parseFloat(i.value) || 0; });
+  var el = g('rn-total-pct');
+  if (el) el.textContent = total.toFixed(1).replace(/\.0$/, '') + '%';
+}
+
+/* ── Toggle secciones colapsables del PCG ── */
+function pcgToggleSection(id) {
+  var sec = g(id);
+  if (sec) sec.classList.toggle('open');
+}
+
+/* ════════════════════════════════════════════════════════════
+   PCG — Maestros desde GN productivo
+   ════════════════════════════════════════════════════════════ */
+
+function pcgGetGNLV() {
+  var prod = GN_VERSIONS.find(function(v){ return v.productiva; });
+  if (!prod) return null;
+  /* buscar hoja GN-LV (key = 'lv') */
+  var sm = prod.data._sheetMap || [];
+  var lvEntry = sm.find(function(s){ return s.name === 'GN-LV' || s.key === 'lv'; });
+  if (!lvEntry) return null;
+  return prod.data[lvEntry.key] || null;
+}
+
+/* Extrae valores únicos no vacíos de una columna del LV */
+function pcgLVCol(rows, col) {
+  var seen = {};
+  var out = [];
+  rows.forEach(function(r) {
+    var v = r[col];
+    if (v !== null && v !== undefined && String(v).trim() !== '' && !seen[v]) {
+      seen[v] = true;
+      out.push(String(v).trim());
+    }
+  });
+  return out.sort();
+}
+
+/* Llena un <select> con un array de valores */
+function pcgFillSelect(id, values, placeholder) {
+  var el = g(id);
+  if (!el) return;
+  var prev = el.value;
+  el.innerHTML = '<option value="">' + (placeholder || '— Seleccionar —') + '</option>';
+  values.forEach(function(v) {
+    var opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    el.appendChild(opt);
+  });
+  /* restaurar selección anterior si sigue disponible */
+  if (prev && values.indexOf(prev) !== -1) el.value = prev;
+}
+
+/* Carga todos los maestros al entrar al panel */
+function pcgPopulateMasters() {
+  var rows = pcgGetGNLV();
+  if (!rows || !rows.length) return; /* sin maestro: se deja como está */
+
+  /* Servicio → columna CategoriaServicio */
+  pcgFillSelect('pcg-servicio', pcgLVCol(rows, 'CategoriaServicio'));
+
+  /* Clientes — lista desde maestro + opción agregar nuevo al final */
+  var elCli = g('pcg-cliente-select');
+  if (elCli) {
+    var prev = elCli.value;
+    elCli.innerHTML = '<option value="">— Seleccionar —</option>';
+    pcgLVCol(rows, 'Clientes').forEach(function(c) {
+      var o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      elCli.appendChild(o);
+    });
+    var oNuevo = document.createElement('option');
+    oNuevo.value = '__nuevo__'; oNuevo.textContent = '+ Agregar cliente nuevo';
+    elCli.appendChild(oNuevo);
+    if (prev) elCli.value = prev;
+  }
+
+  /* Tipo de cliente */
+  pcgFillSelect('pcg-tipo-cliente', pcgLVCol(rows, 'TipoCliente'));
+
+  /* Período de pago */
+  pcgFillSelect('pcg-periodo-pago', pcgLVCol(rows, 'PeriodoPago'));
+
+  /* Ciudad — panel principal y tabla de recursos */
+  var ciudades = pcgLVCol(rows, 'Ciudad');
+  pcgFillSelect('pcg-ciudad', ciudades, '— Seleccionar ciudad —');
+
+  /* Componente Humano y Tecnológico → columna Componente */
+  var componentes = pcgLVCol(rows, 'Componente');
+  pcgFillSelect('pcg-comp-humano', componentes);
+  pcgFillSelect('pcg-comp-tec', componentes);
+
+  /* Reconstruir fila inicial de tabla de recursos con select */
+  pcgRebuildCiudadesTable(ciudades);
+
+  /* Localidad: cargar según ciudad actual */
+  pcgLoadLocalidades();
+}
+
+/* Filtra localidades según la ciudad seleccionada.
+   Si la ciudad no tiene localidades propias, usa la ciudad como única opción. */
+function pcgLoadLocalidades() {
+  var rows = pcgGetGNLV();
+  var ciudad = g('pcg-ciudad') ? g('pcg-ciudad').value : '';
+  var el = g('pcg-localidad');
+  if (!el) return;
+
+  if (!rows || !ciudad) {
+    el.innerHTML = '<option value="">— Seleccionar ciudad primero —</option>';
+    return;
+  }
+
+  var localidades = ciudad.toLowerCase() === 'bogota' || ciudad.toLowerCase() === 'bogotá'
+    ? ['Américas', 'Teusaquillo', 'Toberín']
+    : [ciudad];
+
+  pcgFillSelect('pcg-localidad', localidades, '— Seleccionar localidad —');
+}
+
+/* Reconstruye la tabla de ciudades del recurso usando selects del maestro */
+function pcgRebuildCiudadesTable(ciudades) {
+  var tbody = g('ciudades-tbody');
+  if (!tbody) return;
+  /* Preservar valores actuales antes de reconstruir */
+  var existingRows = tbody.querySelectorAll('tr');
+  var preserved = [];
+  existingRows.forEach(function(tr) {
+    var sel = tr.querySelector('select');
+    var num = tr.querySelector('input[type="number"]');
+    preserved.push({ ciudad: sel ? sel.value : '', pct: num ? num.value : '0' });
+  });
+  if (!preserved.length) preserved = [{ ciudad: '', pct: '100' }];
+
+  tbody.innerHTML = '';
+  preserved.forEach(function(p) {
+    tbody.appendChild(pcgCiudadRow(ciudades, p.ciudad, p.pct));
+  });
+  updateCiudadTotal();
+}
+
+/* Crea una fila de la tabla de ciudades con select */
+function pcgCiudadRow(ciudades, selectedVal, pct) {
+  var rows = pcgGetGNLV();
+  var ciudadList = ciudades || (rows ? pcgLVCol(rows, 'Ciudad') : []);
+  var tr = document.createElement('tr');
+  var opts = ciudadList.map(function(c) {
+    return '<option value="'+c+'"'+(c===selectedVal?' selected':'')+'>'+c+'</option>';
+  }).join('');
+  tr.innerHTML =
+    '<td><select class="ciudad-sel" style="width:100%;border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:12px;background:var(--surface);color:var(--ink)" onchange="updateCiudadTotal()">'
+    + '<option value="">— Ciudad —</option>' + opts + '</select></td>'
+    + '<td><input type="number" value="'+(pct||0)+'" min="0" max="100" step="1" style="width:70px;text-align:right" oninput="this.value=Math.max(0,Math.min(100,parseFloat(this.value)||0));updateCiudadTotal()"></td>'
+    + '<td><button class="btn btn-sm" onclick="this.closest(\'tr\').remove();updateCiudadTotal()" style="padding:3px 8px;font-size:11px;color:var(--red);border-color:var(--red)">&#10005;</button></td>';
+  return tr;
+}
+
+/* Muestra campo de texto solo cuando se elige "+ Agregar cliente nuevo" */
+function pcgToggleCliente() {
+  var val = g('pcg-cliente-select').value;
+  g('pcg-campo-nuevo').style.display = (val === '__nuevo__') ? '' : 'none';
+  if (val === '__nuevo__') g('pcg-cliente-nuevo').focus();
+}
+
+function addCiudadRow() {
+  var tbody = g('ciudades-tbody');
+  tbody.appendChild(pcgCiudadRow(null, '', '0'));
+  updateCiudadTotal();
+}
+
+function addPolizaRow() {
+  var tbody = g('polizas-extra-tbody');
+  var tr = document.createElement('tr');
+  var inp = 'style="width:100%;border:1px solid var(--border);border-radius:4px;padding:3px 6px;font-size:11px;background:var(--surface);color:var(--ink)"';
+  var numInp = 'style="width:100%;border:1px solid var(--border);border-radius:4px;padding:3px 6px;font-size:11px;background:var(--surface);color:var(--ink);text-align:right"';
+  tr.innerHTML =
+    '<td><input type="text" placeholder="Nombre de la póliza" ' + inp + '></td>'
+    + '<td style="text-align:center"><input type="checkbox"></td>'
+    + '<td><input type="number" step="0.01" min="0" ' + numInp + '></td>'
+    + '<td><input type="number" step="1" min="0" ' + numInp + '></td>'
+    + '<td style="text-align:center"><input type="checkbox" class="poliza-extiende" onchange="toggleExtension(this)"></td>'
+    + '<td style="display:flex;align-items:center;gap:4px"><input type="number" step="1" min="0" disabled ' + numInp + ' style="background:var(--surface-2)">'
+    + '<button onclick="this.closest(\'tr\').remove()" style="border:none;background:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 2px">&#10005;</button></td>';
+  tbody.appendChild(tr);
+}
+
+function updateCiudadTotal() {
+  var inputs = document.querySelectorAll('#ciudades-tbody input[type="number"]');
+  var total = 0;
+  inputs.forEach(function(inp) { total += parseFloat(inp.value) || 0; });
+
+  /* Bloquear si supera 100: revertir el último cambio */
+  if (total > 100) {
+    inputs.forEach(function(inp) {
+      var v = parseFloat(inp.value) || 0;
+      if (total > 100 && v > 0) {
+        var excess = total - 100;
+        inp.value = Math.max(0, v - excess);
+        total = 100;
+      }
+    });
+  }
+
+  var el = g('ciudad-total');
+  if (el) {
+    el.textContent = total + '%';
+    el.style.color = (total === 100) ? 'var(--green)' : 'var(--amber)';
+  }
+}
+
+function toggleExtension(chk) {
+  var row = chk.closest('tr');
+  var extInput = row.querySelector('td:last-child input[type="number"]');
+  if (!extInput) return;
+  if (chk.checked) {
+    extInput.disabled = false;
+    extInput.style.background = '';
+  } else {
+    extInput.disabled = true;
+    extInput.value = '';
+    extInput.style.background = 'var(--surface-2)';
+  }
+}
+
+/* Lee ICA y GMF desde la versión productiva de OP — hoja OP-Poliza */
+function pcgLoadOpPoliza() {
+  var prod = OP_VERSIONS.find(function(v){ return v.productiva; });
+  if (!prod) return;
+  var sm = prod.data._sheetMap || [];
+  var entry = sm.find(function(s){
+    return s.name === 'OP-Poliza' || s.name === 'OP-Póliza' || s.key === 'poliza';
+  });
+  if (!entry) return;
+  var rows = prod.data[entry.key] || [];
+  rows.forEach(function(r) {
+    var campo = String(r[Object.keys(r)[0]] || '').trim();
+    var valor = parseFloat(r[Object.keys(r)[1]]) || null;
+    if (valor === null) return;
+    if (campo.toUpperCase() === 'ICA') {
+      var el = g('pcg-ica'); if (el) el.value = valor;
+    }
+    if (campo.toUpperCase().startsWith('GMF')) {
+      var el = g('pcg-gmf'); if (el) el.value = valor;
+    }
+  });
+}
+
+function calcVolumetria() {
+  /* ── Inbound ── */
+  var ibRows = document.querySelectorAll('#tbl-inbound tbody tr');
+  var ibTotFte = 0, ibTotVol = 0, ibTotVolB = 0, ibTotVolC = 0;
+  ibRows.forEach(function(row) {
+    ibTotFte  += parseFloat(row.querySelector('.ib-fte').value)  || 0;
+    ibTotVol  += parseFloat(row.querySelector('.ib-vol').value)  || 0;
+    ibTotVolB += parseFloat(row.querySelector('.ib-volb').value) || 0;
+    ibTotVolC += parseFloat(row.querySelector('.ib-volc').value) || 0;
+  });
+  ibRows.forEach(function(row) {
+    var vol  = parseFloat(row.querySelector('.ib-vol').value)  || 0;
+    var volb = parseFloat(row.querySelector('.ib-volb').value) || 0;
+    var volc = parseFloat(row.querySelector('.ib-volc').value) || 0;
+    row.querySelector('.ib-pcta').textContent = ibTotVol  > 0 ? (vol  / ibTotVol  * 100).toFixed(1) + '%' : '—';
+    row.querySelector('.ib-pctb').textContent = ibTotVolB > 0 ? (volb / ibTotVolB * 100).toFixed(1) + '%' : '—';
+    row.querySelector('.ib-pctc').textContent = ibTotVolC > 0 ? (volc / ibTotVolC * 100).toFixed(1) + '%' : '—';
+  });
+  var setTxt = function(id, val) { var el = g(id); if (el) el.textContent = val; };
+  setTxt('ib-tot-fte',  ibTotFte);
+  setTxt('ib-tot-vol',  ibTotVol);
+  setTxt('ib-tot-volb', ibTotVolB);
+  setTxt('ib-tot-volc', ibTotVolC);
+
+  /* ── Outbound ── */
+  var obRows = document.querySelectorAll('#tbl-outbound tbody tr');
+  var obTotFte = 0, obTotVol = 0, obTotVolB = 0, obTotVolC = 0;
+  obRows.forEach(function(row) {
+    obTotFte  += parseFloat(row.querySelector('.ob-fte').value)  || 0;
+    obTotVol  += parseFloat(row.querySelector('.ob-vol').value)  || 0;
+    obTotVolB += parseFloat(row.querySelector('.ob-volb').value) || 0;
+    obTotVolC += parseFloat(row.querySelector('.ob-volc').value) || 0;
+  });
+  obRows.forEach(function(row) {
+    var vol  = parseFloat(row.querySelector('.ob-vol').value)  || 0;
+    var volb = parseFloat(row.querySelector('.ob-volb').value) || 0;
+    var volc = parseFloat(row.querySelector('.ob-volc').value) || 0;
+    row.querySelector('.ob-pcta').textContent = obTotVol  > 0 ? (vol  / obTotVol  * 100).toFixed(1) + '%' : '—';
+    row.querySelector('.ob-pctb').textContent = obTotVolB > 0 ? (volb / obTotVolB * 100).toFixed(1) + '%' : '—';
+    row.querySelector('.ob-pctc').textContent = obTotVolC > 0 ? (volc / obTotVolC * 100).toFixed(1) + '%' : '—';
+  });
+  setTxt('ob-tot-fte',  obTotFte);
+  setTxt('ob-tot-vol',  obTotVol);
+  setTxt('ob-tot-volb', obTotVolB);
+  setTxt('ob-tot-volc', obTotVolC);
+
+  /* ── Total table ──
+     IB order: WhatsApp, Correo, WebChat, Mensajes, Voz, Otros, IVR
+     OB order: WhatsApp, Mensajes, Correo, WebChat, IVR, Fuerza de ventas, Otros, Voz
+     Map by canal name index */
+  var ibFte  = Array.from(document.querySelectorAll('#tbl-inbound  tbody .ib-fte')).map(function(i){ return parseFloat(i.value)||0; });
+  var ibVol  = Array.from(document.querySelectorAll('#tbl-inbound  tbody .ib-vol')).map(function(i){ return parseFloat(i.value)||0; });
+  var obFte  = Array.from(document.querySelectorAll('#tbl-outbound tbody .ob-fte')).map(function(i){ return parseFloat(i.value)||0; });
+  var obVol  = Array.from(document.querySelectorAll('#tbl-outbound tbody .ob-vol')).map(function(i){ return parseFloat(i.value)||0; });
+
+  // IB idx:  0=WA 1=Co 2=WC 3=Me 4=Vo 5=Ot 6=IV
+  // OB idx:  0=WA 1=Me 2=Co 3=WC 4=IV 5=FV 6=Ot 7=Vo
+  var totals = {
+    wa:  { fte: (ibFte[0]||0)+(obFte[0]||0), vol: (ibVol[0]||0)+(obVol[0]||0) },
+    co:  { fte: (ibFte[1]||0)+(obFte[2]||0), vol: (ibVol[1]||0)+(obVol[2]||0) },
+    wc:  { fte: (ibFte[2]||0)+(obFte[3]||0), vol: (ibVol[2]||0)+(obVol[3]||0) },
+    me:  { fte: (ibFte[3]||0)+(obFte[1]||0), vol: (ibVol[3]||0)+(obVol[1]||0) },
+    vo:  { fte: (ibFte[4]||0)+(obFte[7]||0), vol: (ibVol[4]||0)+(obVol[7]||0) },
+    iv:  { fte: (ibFte[6]||0)+(obFte[4]||0), vol: (ibVol[6]||0)+(obVol[4]||0) },
+    fv:  { fte: (obFte[5]||0),                vol: (obVol[5]||0) },
+    ot:  { fte: (ibFte[5]||0)+(obFte[6]||0), vol: (ibVol[5]||0)+(obVol[6]||0) }
+  };
+
+  Object.keys(totals).forEach(function(k) {
+    setTxt('tot-' + k,       totals[k].fte);
+    setTxt('tot-' + k + '-v', totals[k].vol);
+  });
+
+  var allFte = ibTotFte + obTotFte;
+  var allVol = ibTotVol + obTotVol;
+  setTxt('tot-all-fte', allFte);
+  setTxt('tot-all-vol', allVol);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ESCENARIOS COMERCIALES
+   ═══════════════════════════════════════════════════════ */
+var ESC_COUNT = 0;
+var ESC_MAX   = 5;
+
+var ESC_MODALIDADES = ['Inbound', 'Outbound'];
+var ESC_CANALES     = ['WhatsApp', 'Correo', 'WebChat', 'Mensajes', 'Voz', 'IVR', 'Fuerza de ventas', 'Otros'];
+var ESC_MODELOS     = ['Fijo', 'Variable', 'Híbrido'];
+var ESC_COMPONENTES = ['FTE', 'Resultados', 'Transacciones', 'Horas', 'Otro'];
+
+function escOptions(list, selected) {
+  return list.map(function(o) {
+    return '<option' + (o === selected ? ' selected' : '') + '>' + o + '</option>';
+  }).join('');
+}
+
+function escBuildCard(idx, data) {
+  var d = data || {};
+  var modalidad = d.modalidad || '';
+  var canal     = d.canal     || '';
+  var modelo    = d.modelo    || '';
+  var compFijo  = d.compFijo  || '';
+  var pctFijo   = d.pctFijo   != null ? d.pctFijo : '';
+  var compVar   = d.compVar   || '';
+  var pctVar    = d.pctVar    != null ? d.pctVar  : '';
+
+  var isHibrido = modelo === 'Híbrido';
+  var isFijo    = modelo === 'Fijo';
+  var isVar     = modelo === 'Variable';
+
+  var rowFijo = (isFijo || isHibrido || !modelo) ? '' : 'display:none';
+  var rowVar  = (isVar  || isHibrido)             ? '' : 'display:none';
+
+  return [
+    '<div class="card" id="esc-card-' + idx + '" style="position:relative">',
+    '  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">',
+    '    <div class="card-title" style="margin:0">Escenario ' + idx + '</div>',
+    '    <button class="btn btn-sm" style="background:var(--red-dim,#FEE2E2);color:#B91C1C;border:none" onclick="escRemove(' + idx + ')">&#10005; Eliminar</button>',
+    '  </div>',
+    '  <div class="field-grid field-grid-2" style="gap:14px">',
+    '    <div class="field">',
+    '      <label class="field-label">Modalidad</label>',
+    '      <select id="esc-modal-' + idx + '" onchange="escUpdate(' + idx + ')"><option value="">— Seleccionar —</option>' + escOptions(ESC_MODALIDADES, modalidad) + '</select>',
+    '    </div>',
+    '    <div class="field">',
+    '      <label class="field-label">Canal</label>',
+    '      <select id="esc-canal-' + idx + '" onchange="escUpdate(' + idx + ')"><option value="">— Seleccionar —</option>' + escOptions(ESC_CANALES, canal) + '</select>',
+    '    </div>',
+    '    <div class="field" style="grid-column:1/-1">',
+    '      <label class="field-label">Modelo de Cobro</label>',
+    '      <select id="esc-modelo-' + idx + '" onchange="escChangeModelo(' + idx + ')"><option value="">— Seleccionar —</option>' + escOptions(ESC_MODELOS, modelo) + '</select>',
+    '    </div>',
+    '  </div>',
+    '  <!-- Componentes -->',
+    '  <div style="margin-top:14px">',
+    '    <table style="width:100%;border-collapse:collapse">',
+    '      <thead>',
+    '        <tr>',
+    '          <th style="text-align:left;font-size:11px;color:var(--ink-3);padding:6px 8px;background:var(--surface-2);border-bottom:1px solid var(--border)">Componente</th>',
+    '          <th style="font-size:11px;color:var(--ink-3);padding:6px 8px;background:var(--surface-2);border-bottom:1px solid var(--border);text-align:right;width:130px">Proporci&oacute;n (%)</th>',
+    '        </tr>',
+    '      </thead>',
+    '      <tbody>',
+    '        <tr id="esc-row-fijo-' + idx + '" style="' + rowFijo + '">',
+    '          <td style="padding:6px 8px;border-bottom:1px solid var(--border)">',
+    '            <div style="font-size:11px;color:var(--ink-4);margin-bottom:2px">Componente Fijo</div>',
+    '            <select id="esc-cfijo-' + idx + '" style="width:100%" onchange="escUpdate(' + idx + ')"><option value="">— —</option>' + escOptions(ESC_COMPONENTES, compFijo) + '</select>',
+    '          </td>',
+    '          <td style="padding:6px 8px;border-bottom:1px solid var(--border)">',
+    '            <div class="input-with-unit">',
+    '              <input type="number" id="esc-pfijo-' + idx + '" min="0" max="100" step="1" value="' + pctFijo + '" placeholder="—" oninput="escPctSync(' + idx + ',\'fijo\')">',
+    '              <span class="input-unit">%</span>',
+    '            </div>',
+    '          </td>',
+    '        </tr>',
+    '        <tr id="esc-row-var-' + idx + '" style="' + rowVar + '">',
+    '          <td style="padding:6px 8px">',
+    '            <div style="font-size:11px;color:var(--ink-4);margin-bottom:2px">Componente Variable</div>',
+    '            <select id="esc-cvar-' + idx + '" style="width:100%" onchange="escUpdate(' + idx + ')"><option value="">— —</option>' + escOptions(ESC_COMPONENTES, compVar) + '</select>',
+    '          </td>',
+    '          <td style="padding:6px 8px">',
+    '            <div class="input-with-unit">',
+    '              <input type="number" id="esc-pvar-' + idx + '" min="0" max="100" step="1" value="' + pctVar + '" placeholder="—" oninput="escPctSync(' + idx + ',\'var\')">',
+    '              <span class="input-unit">%</span>',
+    '            </div>',
+    '          </td>',
+    '        </tr>',
+    '      </tbody>',
+    '    </table>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+}
+
+function escAddScenario(data) {
+  if (ESC_COUNT >= ESC_MAX) { alert('Máximo 5 escenarios'); return; }
+  ESC_COUNT++;
+  var idx = ESC_COUNT;
+  var container = g('esc-container');
+  var div = document.createElement('div');
+  div.id = 'esc-wrap-' + idx;
+  div.innerHTML = escBuildCard(idx, data || null);
+  container.appendChild(div);
+  if (ESC_COUNT >= ESC_MAX) g('esc-add-btn').style.display = 'none';
+}
+
+function escRemove(idx) {
+  var wrap = g('esc-wrap-' + idx);
+  if (wrap) wrap.remove();
+  ESC_COUNT--;
+  g('esc-add-btn').style.display = '';
+}
+
+function escChangeModelo(idx) {
+  var modelo = g('esc-modelo-' + idx).value;
+  var rowF = g('esc-row-fijo-' + idx);
+  var rowV = g('esc-row-var-' + idx);
+  var pFijo = g('esc-pfijo-' + idx);
+  var pVar  = g('esc-pvar-' + idx);
+  if (modelo === 'Fijo') {
+    rowF.style.display = ''; rowV.style.display = 'none';
+    pFijo.value = 100; pVar.value = '';
+  } else if (modelo === 'Variable') {
+    rowF.style.display = 'none'; rowV.style.display = '';
+    pFijo.value = ''; pVar.value = 100;
+  } else if (modelo === 'Híbrido') {
+    rowF.style.display = ''; rowV.style.display = '';
+    if (!pFijo.value && !pVar.value) { pFijo.value = 50; pVar.value = 50; }
+  } else {
+    rowF.style.display = ''; rowV.style.display = 'none';
+    pFijo.value = ''; pVar.value = '';
+  }
+}
+
+function escPctSync(idx, changed) {
+  var modelo = g('esc-modelo-' + idx).value;
+  if (modelo !== 'Híbrido') return;
+  var pFijo = g('esc-pfijo-' + idx);
+  var pVar  = g('esc-pvar-' + idx);
+  if (changed === 'fijo') {
+    var v = Math.min(100, Math.max(0, parseFloat(pFijo.value) || 0));
+    pFijo.value = v;
+    pVar.value  = +(100 - v).toFixed(2);
+  } else {
+    var v = Math.min(100, Math.max(0, parseFloat(pVar.value) || 0));
+    pVar.value  = v;
+    pFijo.value = +(100 - v).toFixed(2);
+  }
+}
+
+function escUpdate(idx) { /* hook for future recalc */ }
+
+function escInit() {
+  var defaults = [
+    { modalidad:'Inbound',  canal:'WhatsApp', modelo:'Híbrido', compFijo:'FTE',        pctFijo:50,  compVar:'Resultados', pctVar:50  },
+    { modalidad:'Inbound',  canal:'Correo',   modelo:'Fijo',    compFijo:'FTE',        pctFijo:100, compVar:'',           pctVar:''  },
+    { modalidad:'Inbound',  canal:'WebChat',  modelo:'Fijo',    compFijo:'FTE',        pctFijo:100, compVar:'',           pctVar:''  },
+    {},
+    {}
+  ];
+  defaults.forEach(function(d) { escAddScenario(Object.keys(d).length ? d : null); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONDICIONES DE CADENA
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Perfiles precargados del Excel ── */
+var CDC_PERFILES = [
+  { nombre:'Inbound 10',          modalidad:'Inbound', canal:'WhatsApp', fte:10, pctPresencia:100, salario:2450000,  comision:10 },
+  { nombre:'Inbound 15 personas', modalidad:'Inbound', canal:'Correo',   fte:15, pctPresencia:60,  salario:1750905,  comision:0  },
+  { nombre:'Inbound 20 personas', modalidad:'Inbound', canal:'WebChat',  fte:20, pctPresencia:60,  salario:1750905,  comision:0  }
+];
+
+/*
+  Cada cargo: incluye (deal), comision %, label del ratio para c/perfil,
+  y los valores calculados de ratio (FTE / base_ratio con factores de rotación según Excel)
+*/
+var CDC_CARGOS = [
+  { cargo:'Director de cuentas',                           incluye:true,  comision:0, ratioLabel:['750 Ag.','750 Ag.','750 Ag.'],          calc:[0.0133,0.0200,0.0267] },
+  { cargo:'Director de Performance',                       incluye:true,  comision:0, ratioLabel:['1.200 Ag.','1.200 Ag.','1.200 Ag.'],     calc:[0.0083,0.0125,0.0167] },
+  { cargo:'Jefe Comercial Regional',                       incluye:false, comision:0, ratioLabel:['1.000 Ag.','—','—'],                     calc:[0.0100,0.0000,0.0000] },
+  { cargo:'Analista profesional AFAC',                     incluye:false, comision:0, ratioLabel:['—','—','—'],                             calc:[0.0000,0.0000,0.0000] },
+  { cargo:'Lider de Entrenamiento',                        incluye:true,  comision:0, ratioLabel:['1.000 Ag.','1.000 Ag.','1.000 Ag.'],     calc:[0.0100,0.0150,0.0200] },
+  { cargo:'Lider de Experiencia de Cliente y Performance', incluye:true,  comision:0, ratioLabel:['1.000 Ag.','1.000 Ag.','1.000 Ag.'],     calc:[0.0100,0.0150,0.0200] },
+  { cargo:'Lider de Planeación Operativa',                 incluye:true,  comision:0, ratioLabel:['1.000 Ag.','1.000 Ag.','1.000 Ag.'],     calc:[0.0100,0.0150,0.0200] },
+  { cargo:'Jefe de Operación',                             incluye:true,  comision:0, ratioLabel:['165 Ag.','165 Ag.','165 Ag.'],           calc:[0.0606,0.0909,0.1212] },
+  { cargo:'Works force',                                   incluye:true,  comision:0, ratioLabel:['300 Ag.','300 Ag.','300 Ag.'],           calc:[0.0333,0.0500,0.0667] },
+  { cargo:'Reporting',                                     incluye:true,  comision:0, ratioLabel:['300 Ag.','300 Ag.','300 Ag.'],           calc:[0.0333,0.0500,0.0667] },
+  { cargo:'GTR',                                           incluye:true,  comision:0, ratioLabel:['200 Ag.','200 Ag.','200 Ag.'],           calc:[0.0500,0.0750,0.1000] },
+  { cargo:'Analista Prof. De Selección (Inicial)',          incluye:true,  comision:0, ratioLabel:['55 Ag.','55 Ag.','55 Ag.'],             calc:[0.1818,0.2727,0.3636] },
+  { cargo:'Analista 1 de Reclutamiento (Inicial)',          incluye:true,  comision:0, ratioLabel:['110 Ag.','110 Ag.','110 Ag.'],          calc:[0.0909,0.1364,0.1818] },
+  { cargo:'Analista Prof. De Selección (Rotación)',         incluye:true,  comision:0, ratioLabel:['55 Ag.','55 Ag.','55 Ag.'],             calc:[0.0155,0.0232,0.0309] },
+  { cargo:'Analista 1 de Reclutamiento (Rotación)',         incluye:true,  comision:0, ratioLabel:['110 Ag.','110 Ag.','110 Ag.'],          calc:[0.0077,0.0116,0.0155] },
+  { cargo:'Analista 2 Service Desk',                        incluye:true,  comision:0, ratioLabel:['370 Ag.','370 Ag.','370 Ag.'],          calc:[0.0270,0.0405,0.0541] },
+  { cargo:'Formadores',                                     incluye:true,  comision:0, ratioLabel:['70 Ag.','70 Ag.','70 Ag.'],             calc:[0.1429,0.2143,0.2857] },
+  { cargo:'Monitor de Calidad',                             incluye:true,  comision:0, ratioLabel:['70 Ag.','70 Ag.','70 Ag.'],             calc:[0.1429,0.2143,0.2857] },
+  { cargo:'Supervisor',                                     incluye:true,  comision:0, ratioLabel:['20 Ag.','20 Ag.','20 Ag.'],             calc:[0.5000,0.7500,1.0000] },
+  { cargo:'Agente Básico 1',                                incluye:true,  comision:0, ratioLabel:['1 Ag.','1 Ag.','1 Ag.'],               calc:[10.0000,15.0000,20.0000] },
+  { cargo:'Validador',                                      incluye:false, comision:0, ratioLabel:['—','—','—'],                           calc:[0.0000,0.0000,0.0000] },
+  { cargo:'Aprendiz SENA',                                  incluye:true,  comision:0, ratioLabel:['20 Ag.','20 Ag.','20 Ag.'],             calc:[0.5674,0.8503,1.1338] },
+  { cargo:'Inclusión',                                      incluye:true,  comision:0, ratioLabel:['100 Ag.','100 Ag.','100 Ag.'],          calc:[0.1191,0.1786,0.2381] },
+  { cargo:'Especialista de Proyectos',                      incluye:true,  comision:0, ratioLabel:['0 Ag.','0 Ag.','0 Ag.'],               calc:[0.0000,0.0000,0.0000] }
+];
+
+/* Calcula estaciones = FTE * (% presencia / 100) para cada columna */
+/* Calcula estaciones en la fila donde está el input */
+function cdcCalcEstaciones(input) {
+  var row = input ? input.closest('tr') : null;
+  if (!row) return;
+  var fte = parseFloat((row.querySelector('.cdc-inp-fte')||{}).value) || 0;
+  var pct = parseFloat((row.querySelector('.cdc-inp-pct')||{}).value) || 0;
+  var est = row.querySelector('.cdc-est-cell');
+  if (est) est.textContent = Math.round(fte * pct / 100);
+}
+
+var _cdcPerfilIdx = 0;
+var CDC_MODALIDADES = ['Inbound', 'Outbound'];
+var CDC_CANALES_OPT = ['WhatsApp', 'Correo', 'WebChat', 'Mensajes', 'Voz', 'IVR', 'Fuerza de ventas', 'Otros'];
+
+function cdcSelectOpts(list, selected) {
+  return list.map(function(o){ return '<option'+(o===selected?' selected':'')+'>'+o+'</option>'; }).join('');
+}
+
+function cdcBuildPerfilRow(p) {
+  _cdcPerfilIdx++;
+  var id = 'cdc-pr-' + _cdcPerfilIdx;
+  var est = Math.round(p.fte * p.pct / 100);
+  return '<tr id="'+id+'">'
+    + '<td style="padding:5px 8px"><select class="cdc-inp-modal" style="width:90px">'+cdcSelectOpts(CDC_MODALIDADES,p.modalidad)+'</select></td>'
+    + '<td style="padding:5px 8px"><select class="cdc-inp-canal" style="width:100px">'+cdcSelectOpts(CDC_CANALES_OPT,p.canal)+'</select></td>'
+    + '<td style="padding:5px 8px"><input type="text" class="cdc-inp-nombre" value="'+p.nombre+'" placeholder="Nombre perfil" style="width:130px"></td>'
+    + '<td style="text-align:center;padding:5px 8px"><input type="number" class="cdc-inp-fte" value="'+p.fte+'" min="0" style="width:64px;text-align:center" oninput="cdcCalcEstaciones(this)"></td>'
+    + '<td style="text-align:center;padding:5px 8px"><div class="input-with-unit"><input type="number" class="cdc-inp-pct" value="'+p.pct+'" min="0" max="100" style="width:80px;text-align:right" oninput="cdcCalcEstaciones(this)"><span class="input-unit">%</span></div></td>'
+    + '<td class="rn-readonly cdc-est-cell" style="text-align:center;padding:7px 8px">'+est+'</td>'
+    + '<td style="padding:5px 8px"><div class="input-with-unit"><span class="input-unit">$</span><input type="number" class="cdc-inp-sal" value="'+p.salario+'" min="0" style="width:110px;text-align:right"></div></td>'
+    + '<td style="text-align:center;padding:5px 8px"><div class="input-with-unit" style="justify-content:center"><input type="number" class="cdc-inp-com" value="'+p.comision+'" min="0" max="100" style="width:52px;text-align:right"><span class="input-unit">%</span></div></td>'
+    + '<td style="text-align:center;padding:5px 8px"><button class="btn btn-sm" style="background:var(--surface-2);color:#B91C1C;border:none;padding:4px 7px" onclick="cdcRemovePerfil(\''+id+'\')">&#10005;</button></td>'
+    + '</tr>';
+}
+
+function cdcAddPerfil(data) {
+  var tbody = g('cdc-perfiles-tbody');
+  if (!tbody) return;
+  var p = data || { modalidad:'Inbound', canal:'', nombre:'', fte:0, pct:100, salario:0, comision:0 };
+  var div = document.createElement('tbody');
+  div.innerHTML = cdcBuildPerfilRow(p);
+  tbody.appendChild(div.firstChild);
+  cdcFillRatios();
+  cdcCapRefresh();
+  cdcOpexRefresh();
+  cdcInvRefresh();
+}
+
+function cdcRemovePerfil(id) {
+  var row = g(id);
+  if (row) { row.remove(); cdcFillRatios(); cdcCapRefresh(); cdcOpexRefresh(); cdcInvRefresh(); }
+}
+
+function cdcInitPerfiles() {
+  var tbody = g('cdc-perfiles-tbody');
+  if (!tbody || tbody.children.length > 0) return;
+  cdcAddPerfil({ modalidad:'Inbound', canal:'WhatsApp', nombre:'Inbound 10', fte:10, pct:100, salario:2450000, comision:10 });
+  /* Wire auto-sync: any change in the perfiles table rebuilds ratios */
+  tbody.addEventListener('input', function(){ cdcFillRatios(); cdcCapRefresh(); cdcOpexRefresh(); cdcInvRefresh(); });
+  tbody.addEventListener('change', function(){ cdcFillRatios(); cdcCapRefresh(); cdcOpexRefresh(); cdcInvRefresh(); });
+}
+
+/* Comprueba si Cadena A está marcada en Inbound o Outbound */
+function cdcIsCadenaAActive() {
+  var ibCard = document.querySelector('#tbl-inbound') ? document.querySelector('#tbl-inbound').closest('.card') : null;
+  var obCard = document.querySelector('#tbl-outbound') ? document.querySelector('#tbl-outbound').closest('.card') : null;
+  var ibChk  = ibCard ? ibCard.querySelector('.cadena-checks input') : null;
+  var obChk  = obCard ? obCard.querySelector('.cadena-checks input') : null;
+  return (ibChk && ibChk.checked) || (obChk && obChk.checked);
+}
+
+/* Rellena el tbody de la tabla de Ratios con los 24 cargos */
+function cdcFillRatios() {
+  var thead = g('cdc-ratios-thead');
+  var tbody = g('cdc-ratios-tbody');
+  var tfoot = g('cdc-ratios-tfoot');
+  if (!tbody) return;
+
+  /* Read current profiles from Perfiles table */
+  var perfilRows = document.querySelectorAll('#cdc-perfiles-tbody tr');
+  var perfiles = Array.from(perfilRows).map(function(row) {
+    return {
+      nombre: (row.querySelector('.cdc-inp-nombre') || {value:''}).value.trim() || 'Perfil',
+      fte:    parseFloat((row.querySelector('.cdc-inp-fte') || {value:'0'}).value) || 0
+    };
+  });
+  /* Si no hay perfiles, limpiar la tabla y salir */
+  if (!perfiles.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color:var(--ink-3);font-size:12px">Agrega al menos un perfil para ver los ratios.</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  /* Parse ratioBase from label text like "750 Ag." → 750, "—" → 0 */
+  function parseRatioBase(label) {
+    var m = String(label).replace(/\./g,'').match(/\d+/);
+    return m ? parseFloat(m[0]) : 0;
+  }
+
+  /* Build thead */
+  var thCells = '<th style="text-align:center;white-space:nowrap;padding:6px 8px">¿Se Incluye en el Deal?</th>'
+              + '<th style="padding:6px 8px">Cargo</th>'
+              + '<th style="padding:6px 8px">Ratio base</th>'
+              + '<th style="text-align:right;padding:6px 8px">Comisión</th>';
+  perfiles.forEach(function(p) {
+    thCells += '<th style="text-align:right;white-space:nowrap;padding:6px 8px">'
+             + p.nombre
+             + '<br><span style="font-weight:400;font-size:10px;color:var(--ink-3)">'
+             + p.fte + ' FTE</span></th>';
+  });
+  thead.innerHTML = '<tr>' + thCells + '</tr>';
+
+  /* Build tbody */
+  tbody.innerHTML = CDC_CARGOS.map(function(c, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    /* Ratio base: use first ratioLabel entry to get the base denominator */
+    var ratioBase = parseRatioBase(c.ratioLabel[0]);
+    var ratioBaseLabel = c.ratioLabel[0];
+
+    var ratioCols = perfiles.map(function(p, pi) {
+      /* Pre-load from CDC_CARGOS.calc if index exists, else compute from ratioBase */
+      var preloaded;
+      if (pi < c.calc.length) {
+        preloaded = c.calc[pi];
+      } else {
+        preloaded = (ratioBase > 0) ? p.fte / ratioBase : 0;
+      }
+      return '<td style="text-align:right;padding:4px 8px">'
+           + '<input type="number" value="' + preloaded.toFixed(4) + '" step="0.0001" min="0"'
+           + ' style="width:74px;text-align:right;font-family:var(--mono);font-size:11px;'
+           + 'border:1px solid var(--border);border-radius:4px;padding:2px 4px;background:var(--surface-1)">'
+           + '</td>';
+    }).join('');
+
+    var isEspecialista = c.cargo === 'Especialista de Proyectos';
+    var extraCols = perfiles.map(function(){ return '<td></td>'; }).join('');
+    var complejidadRow = isEspecialista
+      ? '<tr class="cdc-comp-row" style="display:none;background:var(--surface-2)">'
+        + '<td style="padding:5px 10px">'
+        + '<select class="cdc-comp-sel" style="font-size:11px;border:1px solid var(--border);border-radius:4px;padding:3px 8px;background:var(--surface-1);width:100%">'
+        + '<option>ALTA</option><option>MEDIA</option><option>BAJA</option>'
+        + '</select></td>'
+        + '<td style="padding:5px 10px;font-weight:600;font-size:12px">Complejidad</td>'
+        + '<td colspan="' + (2 + perfiles.length) + '"></td>'
+        + '</tr>'
+      : '';
+    var chkOnchange = isEspecialista
+      ? 'onchange="(function(cb){ var compRow=cb.closest(\'tr\').nextElementSibling; if(compRow&&compRow.classList.contains(\'cdc-comp-row\')) compRow.style.display=cb.checked?\'table-row\':\'none\'; })(this)"'
+      : '';
+
+    return '<tr style="' + bg + '">'
+      + '<td style="text-align:center;padding:6px 8px"><input type="checkbox" ' + chkOnchange + '></td>'
+      + '<td class="rn-label" style="padding:6px 8px">' + c.cargo + '</td>'
+      + '<td style="font-size:11px;color:var(--ink-3);padding:6px 8px;white-space:nowrap">' + ratioBaseLabel + '</td>'
+      + '<td style="text-align:right;padding:6px 8px"><div class="input-with-unit" style="justify-content:flex-end"><input type="number" value="' + c.comision + '" min="0" max="100" style="width:52px;text-align:right"><span class="input-unit">%</span></div></td>'
+      + ratioCols
+      + '</tr>'
+      + complejidadRow;
+  }).join('');
+
+  tfoot.innerHTML = '';
+}
+
+function cdcRefresh() {
+  var notice = g('cdc-empty-notice');
+  if (notice) notice.style.display = 'none';
+  try { cdcInitPerfiles(); } catch(e) { console.error('cdcInitPerfiles error:', e); }
+  try { cdcFillRatios();   } catch(e) { console.error('cdcFillRatios error:', e); }
+  try { cdcCapRefresh();   } catch(e) { console.error('cdcCapRefresh error:', e); }
+  try { cdcOpexRefresh();  } catch(e) { console.error('cdcOpexRefresh error:', e); }
+  try { cdcInvRefresh();   } catch(e) { console.error('cdcInvRefresh error:', e); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CAPACITACIONES - EXÁMENES MÉDICOS - ESTUDIOS DE SEGURIDAD
+   ═══════════════════════════════════════════════════════ */
+
+function cdcCapGetPerfiles() {
+  return Array.from(document.querySelectorAll('#cdc-perfiles-tbody tr')).map(function(row) {
+    return {
+      nombre: (row.querySelector('.cdc-inp-nombre') || {value:''}).value.trim() || 'Perfil',
+      fte:    parseFloat((row.querySelector('.cdc-inp-fte') || {value:'0'}).value) || 0
+    };
+  });
+}
+
+var CDC_EXAMENES = [
+  { label: 'Costo externo exámenes médicos nuevos (Iniciales)', defaultChecked: false },
+  { label: 'Costo externo exámenes médicos (Rotación)',         defaultChecked: false },
+  { label: 'Costo externo exámenes médicos (Anual)',            defaultChecked: false }
+];
+
+var CDC_SEGURIDAD = [
+  { label: 'Costo Estudio de Seguridad — Informe preliminar (Iniciales)',                  defaultChecked: false },
+  { label: 'Costo Estudio de Seguridad — Informe preliminar (Rotación)',                   defaultChecked: false },
+  { label: 'Costo Estudio de Seguridad — Informe final + visita domiciliaria (Iniciales)', defaultChecked: false },
+  { label: 'Costo Estudio de Seguridad — Informe final + visita domiciliaria (Rotación)',  defaultChecked: false }
+];
+
+function cdcCapBuildCheckMatrix(theadId, tbodyId, items) {
+  var perfiles = cdcCapGetPerfiles();
+  var thead = g(theadId);
+  var tbody = g(tbodyId);
+  if (!thead || !tbody) return;
+
+  if (!perfiles.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td style="padding:14px;text-align:center;color:var(--ink-3);font-size:12px">Agrega perfiles para ver esta tabla.</td></tr>';
+    return;
+  }
+
+  /* thead: Concepto | perfil1 | perfil2 | ... */
+  var thHead = '<th style="padding:6px 8px;min-width:260px">Concepto</th>';
+  perfiles.forEach(function(p) {
+    thHead += '<th style="text-align:center;padding:6px 8px;white-space:nowrap">' + p.nombre + '</th>';
+  });
+  thead.innerHTML = '<tr>' + thHead + '</tr>';
+
+  /* tbody: una fila por item, un checkbox por perfil */
+  tbody.innerHTML = items.map(function(item, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    var cells = '<td style="padding:6px 8px;font-size:12px">' + item.label + '</td>';
+    perfiles.forEach(function(p, pi) {
+      var checked = item.defaultChecked ? ' checked' : '';
+      cells += '<td style="text-align:center;padding:6px">'
+             + '<input type="checkbox"' + checked + ' style="width:15px;height:15px;cursor:pointer">'
+             + '</td>';
+    });
+    return '<tr style="' + bg + '">' + cells + '</tr>';
+  }).join('');
+}
+
+function cdcCapRefresh() {
+  var perfiles = cdcCapGetPerfiles();
+  var cruceroUnit = parseFloat((g('cdc-cap-crucero') || {value:'8421.60'}).value) || 8421.60;
+  var tarifa     = parseFloat((g('cdc-cap-tarifa')  || {value:'20000'}).value)   || 20000;
+
+  /* ── Tabla principal de Capacitación ── */
+  var thead = g('cdc-cap-thead');
+  var tbody = g('cdc-cap-tbody');
+  var tfoot = g('cdc-cap-tfoot');
+  if (!thead || !tbody) return;
+
+  if (!perfiles.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td style="padding:14px;text-align:center;color:var(--ink-3);font-size:12px">Agrega perfiles en la tabla de Recurso Humano.</td></tr>';
+    tfoot.innerHTML = '';
+  } else {
+    var thCells = '<th style="padding:6px 8px">Concepto</th>';
+    perfiles.forEach(function(p) {
+      thCells += '<th style="text-align:right;padding:6px 8px;white-space:nowrap">'
+               + p.nombre
+               + '<br><span style="font-weight:400;font-size:10px;color:var(--ink-3)">' + p.fte + ' FTE</span></th>';
+    });
+    thead.innerHTML = '<tr>' + thCells + '</tr>';
+
+    var rows = [
+      { label: 'Días de capacitación por perfil', key: 'dias', default: 10, type: 'number' },
+      { label: '% Rotación mensual',              key: 'rot',  default: 9,  type: 'pct'    }
+    ];
+    tbody.innerHTML = rows.map(function(row, ri) {
+      var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+      var cells = '<td style="padding:6px 8px;font-size:12px">' + row.label + '</td>';
+      perfiles.forEach(function() {
+        if (row.type === 'pct') {
+          cells += '<td style="text-align:right;padding:5px 8px">'
+                 + '<div class="input-with-unit" style="justify-content:flex-end">'
+                 + '<input type="number" value="' + row.default + '" min="0" max="100" style="width:64px;text-align:right">'
+                 + '<span class="input-unit">%</span></div></td>';
+        } else {
+          cells += '<td style="text-align:right;padding:5px 8px">'
+                 + '<input type="number" value="' + row.default + '" min="0" style="width:64px;text-align:right">'
+                 + '</td>';
+        }
+      });
+      return '<tr style="' + bg + '">' + cells + '</tr>';
+    }).join('');
+
+    /* tfoot: Crucero por perfil */
+    var tfootCells = '<td style="padding:6px 8px;font-size:12px;font-weight:600">Crucero</td>';
+    perfiles.forEach(function(p) {
+      var val = p.fte * cruceroUnit;
+      tfootCells += '<td style="text-align:right;padding:6px 8px;font-family:var(--mono);font-size:12px;font-weight:600">$ ' + val.toLocaleString('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>';
+    });
+    tfoot.innerHTML = '<tr style="background:var(--surface-2)">' + tfootCells + '</tr>';
+  }
+
+  /* ── Matrices de checkboxes ── */
+  cdcCapBuildCheckMatrix('cdc-exam-thead', 'cdc-exam-tbody', CDC_EXAMENES);
+  cdcCapBuildCheckMatrix('cdc-seg-thead',  'cdc-seg-tbody',  CDC_SEGURIDAD);
+}
+
+/* ═══════════════════════════════════════════════════════
+   OPEX FIJO
+   ═══════════════════════════════════════════════════════ */
+
+var CDC_OPEX_DATA = [
+  { concepto: 'Intelligent Working Solutions (Centronic) Notebooks',               costo: 42093  },
+  { concepto: 'Administración de las capacidades (Outbound + M24)',                 costo: 149640 },
+  { concepto: 'Speech Analytics',                                                   costo: 264    },
+  { concepto: 'Security y Mantenimiento plataforma CCaS (17.54 × 365) — por puesto', costo: 26386  },
+  { concepto: 'Licencia por usuario',                                               costo: 86471  }
+];
+
+function cdcOpexReadState() {
+  /* Lee las filas actuales — omite cabeceras de grupo */
+  var rows = document.querySelectorAll('#cdc-opex-tbody tr:not(.inv-group-hdr)');
+  return Array.from(rows).map(function(r) {
+    var inps = r.querySelectorAll('input');
+    var concepto = inps[0] ? inps[0].value : '';
+    var costo    = parseFloat(inps[1] ? inps[1].value : 0) || 0;
+    var esTotal  = inps[2] ? inps[2].checked : false;
+    var cant = [];
+    r.querySelectorAll('.opex-qty').forEach(function(i){ cant.push(parseFloat(i.value)||0); });
+    return { concepto: concepto, costo: costo, esTotal: esTotal, cant: cant };
+  });
+}
+
+var INP_NUM_STYLE = 'width:110px;text-align:right;padding-right:6px';
+var INP_SM_STYLE  = 'width:58px;text-align:right';
+var INP_TXT_STYLE = 'width:100%';
+
+function cdcOpexBuild(dataArr) {
+  var perfiles = cdcCapGetPerfiles();
+  var thead = g('cdc-opex-thead');
+  var tbody = g('cdc-opex-tbody');
+  if (!thead || !tbody) return;
+
+  /* colgroup fija anchos para alinear th con td */
+  var cols = g('cdc-opex-cols');
+  if (cols) {
+    cols.innerHTML = '<col>'
+      + '<col style="width:155px"><col style="width:110px">'
+      + perfiles.map(function(){ return '<col style="width:88px">'; }).join('')
+      + '<col style="width:38px">';
+  }
+  var thP = perfiles.map(function(p){
+    return '<th style="text-align:center;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + p.nombre + '</th>';
+  }).join('');
+  thead.innerHTML = '<tr>'
+    + '<th style="padding:6px 8px">Concepto</th>'
+    + '<th style="text-align:right;padding:6px 8px">Costo</th>'
+    + '<th style="text-align:center;padding:6px 8px">¿Costo total?</th>'
+    + thP + '<th></th></tr>';
+
+  tbody.innerHTML = dataArr.map(function(row, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    var qtyTds = perfiles.map(function(p, pi) {
+      var v = (row.cant && row.cant[pi] != null) ? row.cant[pi] : 0;
+      return '<td style="text-align:center;padding:5px 8px">'
+           + '<input type="number" class="opex-qty" value="' + v + '" min="0" style="width:60px;text-align:center">'
+           + '</td>';
+    }).join('');
+    return '<tr style="' + bg + '">'
+      + '<td style="padding:5px 8px"><input type="text" value="' + row.concepto.replace(/"/g,'&quot;') + '" style="' + INP_TXT_STYLE + '"></td>'
+      + '<td style="padding:5px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:8px">$</span>'
+        + '<input type="number" value="' + row.costo + '" min="0" style="width:100%;text-align:right;padding-left:22px"></div></td>'
+      + '<td style="text-align:center;padding:5px 8px"><input type="checkbox"' + (row.esTotal ? ' checked' : '') + '></td>'
+      + qtyTds
+      + '<td style="text-align:center;padding:5px 4px"><button style="background:none;border:none;color:var(--ink-4);cursor:pointer;font-size:13px;line-height:1;padding:2px 6px;border-radius:4px" onmouseover="this.style.color=\'#B91C1C\'" onmouseout="this.style.color=\'var(--ink-4)\'" onclick="cdcOpexRemoveRow(this)">✕</button></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function cdcOpexRefresh() {
+  var state = cdcOpexReadState();
+  if (!state.length) state = CDC_OPEX_DATA.map(function(d){ return Object.assign({}, d, {esTotal:false, cant:[]}); });
+  cdcOpexBuild(state);
+}
+
+function cdcOpexAddRow() {
+  var state = cdcOpexReadState();
+  state.push({ concepto: '', costo: 0, esTotal: false, cant: [] });
+  cdcOpexBuild(state);
+}
+
+function cdcOpexRemoveRow(btn) {
+  btn.closest('tr').remove();
+}
+
+/* ═══════════════════════════════════════════════════════
+   INVERSIONES
+   ═══════════════════════════════════════════════════════ */
+
+var CDC_INV_DATA = [
+  { desc: 'Computador',                                precio: 0, meses: 1, esTotal: false },
+  { desc: 'Diadema',                                   precio: 0, meses: 1, esTotal: false },
+  { desc: 'Licencia Netskope (SWG filtro)',             precio: 0, meses: 1, esTotal: false },
+  { desc: 'Soporte Licencia Netskope (SWG filtro)',     precio: 0, meses: 1, esTotal: false },
+  { desc: 'Licencia EDR Sentinel One Enterprise',       precio: 0, meses: 1, esTotal: false },
+  { desc: 'Soporte EDR Sentinel One Enterprise',        precio: 0, meses: 1, esTotal: false },
+  { desc: 'Licencia Office 365 E3',                    precio: 0, meses: 1, esTotal: false }
+];
+
+/* Lee hojas GN por nombre (búsqueda parcial, insensible a mayúsculas) */
+function cdcGetGNSheet(sheetName) {
+  var prod = (typeof GN_VERSIONS !== 'undefined') && GN_VERSIONS.find(function(v){ return v.productiva; });
+  if (!prod) return null;
+  var sm = prod.data._sheetMap || [];
+  var norm = sheetName.toLowerCase().replace(/[\s\-_]/g,'');
+  var entry = sm.find(function(s){
+    var n = (s.name || s.key || '').toLowerCase().replace(/[\s\-_]/g,'');
+    return n.indexOf(norm) !== -1;
+  });
+  return entry ? (prod.data[entry.key] || null) : null;
+}
+
+/* Convierte filas de GN en el formato esperado por cdcInvBuild */
+function cdcRowsToInv(rows) {
+  if (!rows || !rows.length) return [];
+  var cols = Object.keys(rows[0]);
+  /* Detectar columnas: primera = descripción, buscar precio/costo */
+  var colDesc  = cols[0];
+  var colPrecio = cols.find(function(c){ return /precio|costo|valor|cost/i.test(c); }) || cols[1] || '';
+  var colMeses  = cols.find(function(c){ return /mes|difer|plazo/i.test(c); }) || '';
+  return rows.filter(function(r){ return r[colDesc] && String(r[colDesc]).trim(); })
+             .map(function(r){
+    var precio = parseFloat(String(r[colPrecio] || '0').replace(/[^0-9.]/g,'')) || 0;
+    var meses  = colMeses ? (parseFloat(r[colMeses]) || 1) : 1;
+    return { desc: String(r[colDesc]).trim(), precio: precio, meses: meses, esTotal: false, cant: [] };
+  });
+}
+
+function cdcInvReadState() {
+  var rows = document.querySelectorAll('#cdc-inv-tbody tr');
+  return Array.from(rows).map(function(r) {
+    var inps    = r.querySelectorAll('input');
+    var desc    = inps[0] ? inps[0].value : '';
+    var precio  = parseFloat(inps[1] ? inps[1].value : 0) || 0;
+    var meses   = parseFloat(inps[2] ? inps[2].value : 1) || 1;
+    var esTotal = inps[3] ? inps[3].checked : false;
+    var cant = [];
+    r.querySelectorAll('.inv-qty').forEach(function(i){ cant.push(parseFloat(i.value)||0); });
+    return { desc: desc, precio: precio, meses: meses, esTotal: esTotal, cant: cant };
+  });
+}
+
+function cdcInvHasData() {
+  return document.querySelectorAll('#cdc-inv-tbody tr').length > 0;}
+
+function cdcInvBuild(dataArr) {
+  var perfiles = cdcCapGetPerfiles();
+  var thead = g('cdc-inv-thead');
+  var tbody = g('cdc-inv-tbody');
+  if (!thead || !tbody) return;
+
+  /* colgroup fija anchos para alinear th con td */
+  var colsEl = g('cdc-inv-cols');
+  if (colsEl) {
+    colsEl.innerHTML = '<col>'
+      + '<col style="width:155px"><col style="width:88px"><col style="width:155px"><col style="width:120px">'
+      + perfiles.map(function(){ return '<col style="width:88px">'; }).join('')
+      + '<col style="width:38px">';
+  }
+  var thP = perfiles.map(function(p){
+    return '<th style="text-align:center;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + p.nombre + '</th>';
+  }).join('');
+  thead.innerHTML = '<tr>'
+    + '<th style="padding:6px 8px">Descripción</th>'
+    + '<th style="text-align:right;padding:6px 8px">Precio de compras</th>'
+    + '<th style="text-align:center;padding:6px 8px">Meses a diferir</th>'
+    + '<th style="text-align:right;padding:6px 8px">Precio mensual</th>'
+    + '<th style="text-align:center;padding:6px 8px">¿Es precio total?</th>'
+    + thP + '<th></th></tr>';
+
+  tbody.innerHTML = dataArr.map(function(row, ri) {
+    var bg = ri % 2 === 0 ? '' : 'background:var(--surface-2)';
+    var mensual = row.precio && row.meses ? row.precio / row.meses : 0;
+    var qtyTds = perfiles.map(function(p, pi) {
+      var v = (row.cant && row.cant[pi] != null) ? row.cant[pi] : 0;
+      return '<td style="text-align:center;padding:5px 8px">'
+           + '<input type="number" class="inv-qty" value="' + v + '" min="0" style="width:60px;text-align:center">'
+           + '</td>';
+    }).join('');
+    return '<tr style="' + bg + '">'
+      + '<td style="padding:5px 8px"><input type="text" value="' + row.desc.replace(/"/g,'&quot;') + '" style="' + INP_TXT_STYLE + '"></td>'
+      + '<td style="padding:5px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:8px">$</span>'
+        + '<input type="number" class="inv-precio" value="' + row.precio + '" min="0" style="width:100%;text-align:right;padding-left:22px" oninput="cdcInvUpdateMensual(this)"></div></td>'
+      + '<td style="padding:5px 8px;text-align:center"><input type="number" class="inv-meses" value="' + row.meses + '" min="1" style="width:100%;text-align:center" oninput="cdcInvUpdateMensual(this)"></td>'
+      + '<td style="padding:5px 8px"><div class="input-with-unit"><span class="input-unit" style="right:auto;left:8px">$</span>'
+        + '<input type="number" class="inv-mensual" value="' + mensual.toFixed(2) + '" min="0" style="width:100%;text-align:right;padding-left:22px"></div></td>'
+      + '<td style="text-align:center;padding:5px 8px"><input type="checkbox"' + (row.esTotal ? ' checked' : '') + '></td>'
+      + qtyTds
+      + '<td style="text-align:center;padding:5px 4px"><button style="background:none;border:none;color:var(--ink-4);cursor:pointer;font-size:13px;line-height:1;padding:2px 6px;border-radius:4px" onmouseover="this.style.color=\'#B91C1C\'" onmouseout="this.style.color=\'var(--ink-4)\'" onclick="cdcInvRemoveRow(this)">✕</button></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function cdcInvUpdateMensual(inp) {
+  var row = inp.closest('tr');
+  var precio = parseFloat((row.querySelector('.inv-precio')||{value:'0'}).value) || 0;
+  var meses  = parseFloat((row.querySelector('.inv-meses') ||{value:'1'}).value) || 1;
+  var mField = row.querySelector('.inv-mensual');
+  if (mField) mField.value = (precio / meses).toFixed(2);
+}
+
+function cdcInvRefresh() {
+  if (cdcInvHasData()) {
+    cdcInvBuild(cdcInvReadState());
+    return;
+  }
+  /* Intentar cargar desde GN parametrización */
+  var equipoRows  = cdcRowsToInv(cdcGetGNSheet('hardware'));
+  var softRows    = cdcRowsToInv(cdcGetGNSheet('software'));
+  var gnData = equipoRows.concat(softRows);
+  cdcInvBuild(gnData.length ? gnData : CDC_INV_DATA.map(function(d){ return Object.assign({}, d, {cant:[]}); }));
+}
+
+function cdcInvAddRow(group) {
+  var state = cdcInvReadState();
+  /* Inserta antes del siguiente grupo o al final */
+  state.push({ desc: '', precio: 0, meses: 1, esTotal: false, cant: [] });
+  cdcInvBuild(state);
+}
+
+function cdcInvRemoveRow(btn) {
+  btn.closest('tr').remove();
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -3516,6 +5767,15 @@ opRenderVersionTable();
   var prod = OP_VERSIONS.find(function(v){ return v.productiva; });
   if (prod) opOpenDetail(prod.id);
 })();
+
+/* ── Inicialización CDC ── */
+document.addEventListener('DOMContentLoaded', function() {
+  cdcInitPerfiles();
+  cdcFillRatios();
+  cdcCapRefresh();
+  cdcOpexRefresh();
+  cdcInvRefresh();
+});
 
 </script>
 </body>
